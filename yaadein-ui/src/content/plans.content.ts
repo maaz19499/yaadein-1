@@ -1,5 +1,5 @@
 import type { PlanTier } from '@/types/api/events.types';
-import type { PlanData } from '@/components/molecules/PlanCard';
+import type { PlanData, AddOn } from '@/components/molecules/PlanCard';
 
 export interface PlanContent extends PlanData {
   id: string;
@@ -7,65 +7,77 @@ export interface PlanContent extends PlanData {
   infraCost: number;
   storageGB: number;
   tag: string | null;
+  qrActiveDays?: string;
+  uploadWindow?: string;
+  addOns?: AddOn[];
 }
 
 export const HOST_PLANS: PlanContent[] = [
   {
-    id: 'starter',
-    name: 'Starter',
-    price: 249,
-    priceUnit: '/event',
-    photos: '',
-    videos: '0',
-    retentionDays: '30 Days',
-    features: ['QR Code Sharing', 'Basic Gallery', 'Standard Downloads'],
-    infraCost: 0,
-    color: '#1A1A2E',
-    storageGB: 20,
-    tag: null,
-  },
-  {
     id: 'basic',
     name: 'Basic',
-    price: 699,
+    price: 599,
     priceUnit: '/event',
-    photos: 'Unlimited',
-    videos: 'Unlimited',
-    retentionDays: '90 Days',
-    features: ['QR Code Sharing', 'Face Search', 'High-Res Downloads', '3 Months Extra Archive'],
+    photos: '10,000 (iPhone) / 5,000 (Pro)',
+    videos: '0',
+    retentionDays: '30 Days',
+    qrActiveDays: '3 Days',
+    uploadWindow: '30 Days',
+    features: [
+      'QR Code Sharing',
+      'Guest Upload Portal',
+      'Basic Gallery',
+      'Standard Downloads',
+      '50GB Storage'
+    ],
     infraCost: 0,
     color: '#C4622D',
     storageGB: 50,
     tag: null,
+    addOns: [
+      {
+        description: '2 more days of QR link active',
+        price: 50
+      },
+      {
+        description: '5 more days of QR link active',
+        price: 100
+      }
+    ]
   },
   {
-    id: 'premium',
-    name: 'Premium',
+    id: 'pro',
+    name: 'Pro',
     price: 999,
     priceUnit: '/event',
-    photos: 'Unlimited',
-    videos: 'Unlimited',
-    retentionDays: '240 Days',
-    features: ['Custom branding', 'Face Search', 'Original quality', 'Priority support', 'Forever Archive Eligible'],
-    infraCost: 400,
+    photos: '20,000 (iPhone) / 10,000 (Pro)',
+    videos: '0',
+    retentionDays: '90 Days',
+    qrActiveDays: '5 Days',
+    uploadWindow: '90 Days',
+    features: [
+      'QR Code Sharing',
+      'Guest Upload Portal',
+      'Face Search',
+      'High-Res Downloads',
+      'Extended Retention',
+      '100GB Storage'
+    ],
+    infraCost: 0,
     isRecommended: true,
     color: '#D4A853',
-    storageGB: 120,
+    storageGB: 100,
     tag: 'Most Popular',
-  },
-  {
-    id: 'elite',
-    name: 'Elite',
-    price: 1999,
-    priceUnit: '/event',
-    photos: 'Unlimited',
-    videos: 'Unlimited',
-    retentionDays: '730 days',
-    features: ['All Premium features', 'AI Video Highlights', 'Dedicated manager', 'Forever Archive Included'],
-    infraCost: 1200,
-    color: '#2D7A5F',
-    storageGB: 250,
-    tag: 'Best Value',
+    addOns: [
+      {
+        description: '2 more days of QR link active',
+        price: 50
+      },
+      {
+        description: '5 more days of QR link active',
+        price: 100
+      }
+    ]
   },
 ];
 

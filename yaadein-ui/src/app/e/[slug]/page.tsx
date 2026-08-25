@@ -83,7 +83,7 @@ export default function EventSlugPage({ params }: PageProps) {
         if (storedAuth) {
           try {
             const authData = JSON.parse(storedAuth);
-            if (authData.eventId === fetchedEvent.id && authData.guestName) {
+            if (authData.eventId === fetchedEvent.id && authData.guestName && authData.guestSessionId) {
               setGuestName(authData.guestName);
               setIsAuthenticated(true);
             }

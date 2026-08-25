@@ -1,4 +1,4 @@
-import type { Event, CreateEventPayload } from '@/types/api/events.types';
+import type { Event, GuestCreatePayload, GuestRegistrationResponse, LegacyCreateEventPayload } from '@/types/api/events.types';
 
 // Helper to get base URL (server-safe)
 const getBaseUrl = () => {
@@ -14,7 +14,7 @@ const getBaseUrl = () => {
 const delay = (ms: number = 500) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Mock data generator
-function generateMockEvent(payload: CreateEventPayload): Event {
+function generateMockEvent(payload: LegacyCreateEventPayload): Event {
   const id = `evt_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   const slug = `${payload.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}`;
   
@@ -39,7 +39,7 @@ function generateMockEvent(payload: CreateEventPayload): Event {
 }
 
 export const mockEventsService = {
-  createEvent: async (payload: CreateEventPayload): Promise<Event> => {
+  createEvent: async (payload: LegacyCreateEventPayload): Promise<Event> => {
     console.log('🔧 MOCK: Creating event with payload:', payload);
     await delay(800);
     const event = generateMockEvent(payload);
@@ -227,18 +227,18 @@ export const mockEventsService = {
     return mockQR;
   },
   
-  authenticateGuest: async (eventId: string, pin: string): Promise<{ success: boolean; message?: string }> => {
-    console.log('🔧 MOCK: Authenticating guest for event:', eventId, 'with PIN:', pin);
+  authenticateGuest: async (eventId: string, payload: GuestCreatePayload): Promise<GuestRegistrationResponse> => {
+    console.log('🔧 MOCK: Authenticating guest for event:', eventId, 'with payload:', payload);
     await delay(600);
-    
-    // For development, accept any 4-digit PIN
-    if (pin.length === 4 && /^\d{4}$/.test(pin)) {
-      console.log('✅ MOCK: Guest authenticated successfully');
-      return { success: true };
-    }
-    
-    console.log('❌ MOCK: Authentication failed - invalid PIN format');
-    return { success: false, message: 'Invalid PIN format. Please enter a 4-digit PIN.' };
+
+    return {
+      status: 'success',
+      guest: {
+        guest_session_id: payload.guest_session_id,
+        name: payload.name,
+        face_search_consent: payload.face_search_consent,
+      },
+    };
   },
 };
 

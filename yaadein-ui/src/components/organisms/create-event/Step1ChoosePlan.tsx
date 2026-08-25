@@ -8,6 +8,9 @@ import type { CreateEventFormData } from "@/lib/schemas/createEvent.schema";
 import { PlanCard } from "@/components/molecules/PlanCard";
 import { plansContent } from "@/content/plans.content";
 import { Button } from "@/components/atoms/Button";
+import { Card, CardContent } from "@/components/atoms/Card";
+import { Switch } from "@/components/ui/switch";
+import type { AddOn } from "@/components/molecules/PlanCard";
 
 interface Step1ChoosePlanProps {
   eventId: string;
@@ -34,9 +37,31 @@ export function Step1ChoosePlan({
   const [loading, setLoading] = React.useState(false);
   const [scriptLoaded, setScriptLoaded] = React.useState(false);
   const [scriptError, setScriptError] = React.useState(false);
+  const [selectedAddOns, setSelectedAddOns] = React.useState<number[]>([]);
 
   const selectedPlanData = plansContent.find(p => p.id === selectedPlan);
-  const amount = selectedPlanData?.price || 0;
+  const basePlanAmount = selectedPlanData?.price || 0;
+  
+  // Calculate total amount including add-ons
+  const addOnsTotal = selectedAddOns.reduce((total, index) => {
+    const addOn = selectedPlanData?.addOns?.[index];
+    return total + (addOn?.price || 0);
+  }, 0);
+  
+  const amount = basePlanAmount + addOnsTotal;
+
+  // Reset selected add-ons when plan changes
+  React.useEffect(() => {
+    setSelectedAddOns([]);
+  }, [selectedPlan]);
+
+  const toggleAddOn = (index: number) => {
+    setSelectedAddOns(prev =>
+      prev.includes(index)
+        ? prev.filter(i => i !== index)
+        : [...prev, index]
+    );
+  };
 
   // Load Razorpay script dynamically in useEffect
   React.useEffect(() => {
@@ -94,6 +119,12 @@ export function Step1ChoosePlan({
     setLoading(true);
 
     try {
+      // Prepare add-ons data for API
+      const selectedAddOnsData = selectedAddOns.map(index => ({
+        description: selectedPlanData?.addOns?.[index]?.description || '',
+        price: selectedPlanData?.addOns?.[index]?.price || 0,
+      }));
+
       // Step 1: Create order
       const response = await fetch('/api/payment/create-order', {
         method: 'POST',
@@ -106,6 +137,7 @@ export function Step1ChoosePlan({
             eventId,
             userId,
             plan: selectedPlan,
+            addOns: selectedAddOnsData,
           },
         }),
       });
@@ -133,6 +165,7 @@ export function Step1ChoosePlan({
               event_id: eventId,
               plan: selectedPlan,
               amount: amount,
+              addOns: selectedAddOnsData,
             }),
           });
 
@@ -202,6 +235,44 @@ export function Step1ChoosePlan({
           )}
         />
 
+        {/* Add-ons Section */}
+        {selectedPlanData?.addOns && selectedPlanData.addOns.length > 0 && (
+          <Card variant="elevated" className="mt-6">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-display font-semibold text-text-primary mb-4">
+                Add-ons for {selectedPlanData.name} Plan
+              </h3>
+              <div className="space-y-4">
+                {selectedPlanData.addOns.map((addOn, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg hover:bg-surface-tertiary transition-colors"
+                  >
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-text-primary">
+                        {addOn.description}
+                      </p>
+                      <p className="text-xs text-text-secondary mt-1">
+                        Additional ₹{addOn.price}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-semibold text-text-primary">
+                        +₹{addOn.price}
+                      </span>
+                      <Switch
+                        checked={selectedAddOns.includes(index)}
+                        onCheckedChange={() => toggleAddOn(index)}
+                        size="default"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Payment Section */}
         <div className="mt-8 pt-6 border-t border-border">
           {paymentCompleted ? (
@@ -213,18 +284,50 @@ export function Step1ChoosePlan({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
-                <div>
-                  <p className="text-sm font-medium text-text-primary">
-                    {selectedPlanData?.name} Plan
-                  </p>
-                  <p className="text-xs text-text-secondary mt-1">
-                    Complete payment to proceed
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
+                  <div>
+                    <p className="text-sm font-medium text-text-primary">
+                      {selectedPlanData?.name} Plan
+                    </p>
+                    <p className="text-xs text-text-secondary mt-1">
+                      Base plan price
+                    </p>
+                  </div>
+                  <p className="text-xl font-display font-semibold text-text-primary">
+                    ₹{basePlanAmount.toLocaleString('en-IN')}
                   </p>
                 </div>
-                <p className="text-2xl font-display font-semibold text-text-primary">
-                  ₹{amount.toLocaleString('en-IN')}
-                </p>
+                
+                {addOnsTotal > 0 && (
+                  <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
+                    <div>
+                      <p className="text-sm font-medium text-text-primary">
+                        Add-ons ({selectedAddOns.length})
+                      </p>
+                      <p className="text-xs text-text-secondary mt-1">
+                        {selectedAddOns.map(i => selectedPlanData?.addOns?.[i]?.description).join(', ')}
+                      </p>
+                    </div>
+                    <p className="text-xl font-display font-semibold text-text-primary">
+                      +₹{addOnsTotal.toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                )}
+                
+                <div className="flex items-center justify-between p-4 bg-brand-primary/10 border border-brand-primary/20 rounded-lg">
+                  <div>
+                    <p className="text-sm font-bold text-text-primary">
+                      Total Amount
+                    </p>
+                    <p className="text-xs text-text-secondary mt-1">
+                      Complete payment to proceed
+                    </p>
+                  </div>
+                  <p className="text-2xl font-display font-bold text-brand-primary">
+                    ₹{amount.toLocaleString('en-IN')}
+                  </p>
+                </div>
               </div>
               
               <Button

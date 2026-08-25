@@ -53,6 +53,16 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
     if (selectedFiles.length === 0) return;
     setIsUploading(true);
 
+    const storedAuth = localStorage.getItem(`yaadein_guest_auth_${event.id}`);
+    const guestSessionId = storedAuth ? JSON.parse(storedAuth).guestSessionId as string | undefined : undefined;
+
+    if (!guestSessionId) {
+      toast.error("Guest session expired. Please rejoin the event.");
+      router.push(`/e/${event.slug}`);
+      setIsUploading(false);
+      return;
+    }
+
     const ids = addFiles(selectedFiles, event.id);
     setFileIds(ids);
 
@@ -61,6 +71,7 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
         eventId: event.id,
         files: selectedFiles,
         faceConsent,
+        guestSessionId,
         onProgress: (index, progress) => {
           updateProgress(ids[index], progress);
         },
@@ -219,7 +230,7 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
           <Button
             variant="secondary"
             fullWidth
-            onClick={() => router.push(`/e/${event.id}/gallery`)}
+            onClick={() => router.push(`/e/${event.slug}/gallery`)}
             disabled={isUploading && !allCompleted}
           >
             View Gallery

@@ -35,7 +35,7 @@ export function CreateEventWizard() {
     defaultValues: {
       name: "",
       city: "",
-      plan: "starter",
+      plan: "basic",
       galleryTitle: "",
       colorTheme: "ivory",
       enableFaceSearch: false,
@@ -88,7 +88,7 @@ export function CreateEventWizard() {
             type: event.type,
             date: event.date,
             city: event.city,
-            plan: event.plan,
+            plan: event.plan === 'pro' ? 'pro' : 'basic',
             galleryTitle: event.name + " Gallery", // Auto-generate from event name
             colorTheme: methods.getValues('colorTheme') || "ivory",
             enableFaceSearch: event.enableFaceSearch || false,

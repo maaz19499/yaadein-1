@@ -181,27 +181,26 @@ const mockMediaItems: Media[] = [
 
 export const mockMediaService = {
   requestPresignedUrls: async (req: PresignedUrlRequest): Promise<PresignedUrlResponse> => {
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 500));
     
     return {
-      uploads: req.files.map((file, index) => ({
-        fileId: `file-${Date.now()}-${index}`,
-        uploadId: `upload-${Date.now()}-${index}`,
-        partUrls: [`https://mock-upload-url.com/part-${index}`],
-        confirmUrl: `https://mock-confirm-url.com/confirm-${index}`,
-        chunkSize: 5242880, // 5MB
+      files: req.files.map((file, index) => ({
+        clientFileId: file.clientFileId,
+        r2UploadId: `upload-${Date.now()}-${index}`,
+        r2ObjectKey: `mock/event/${req.eventId}/${file.fileName}`,
+        idempotencyKey: `idem-${Date.now()}-${index}`,
+        chunkSizeBytes: 5242880,
+        chunks: [{ partNumber: 1, url: `https://mock-upload-url.com/part-${index}` }],
       })),
     };
   },
   
   confirmUpload: async (payload: ConfirmUploadPayload): Promise<Media> => {
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 300));
     
     return {
       id: `media-${Date.now()}`,
-      eventId: 'event-1',
+      eventId: payload.eventId,
       uploadedBy: 'Guest User',
       url: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&q=80',
       thumbnailUrl: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=80',
@@ -211,6 +210,7 @@ export const mockMediaService = {
       width: 4000,
       height: 3000,
       albumIds: [],
+      r2ObjectKey: payload.r2ObjectKey,
       createdAt: new Date().toISOString(),
     };
   },

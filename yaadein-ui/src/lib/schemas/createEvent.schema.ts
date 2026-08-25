@@ -20,7 +20,7 @@ export const step1Schema = z.object({
 });
 
 export const step2Schema = z.object({
-  plan: z.enum(['starter', 'basic', 'premium', 'elite']),
+  plan: z.enum(['basic', 'pro']).default('basic'),
 });
 
 export const step3Schema = z.object({

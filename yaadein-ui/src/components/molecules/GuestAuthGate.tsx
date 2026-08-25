@@ -17,15 +17,8 @@ const STORAGE_KEY_PREFIX = "yaadein_guest_auth_";
 
 export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
   const [guestName, setGuestName] = React.useState("");
-  const [pin, setPin] = React.useState("");
   const [isAuthenticating, setIsAuthenticating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-
-  const handlePinChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
-    setPin(value);
-    setError(null);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,22 +28,22 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
       return;
     }
 
-    if (pin.length !== 4) {
-      setError("Please enter a 4-digit PIN");
-      return;
-    }
-
     setIsAuthenticating(true);
     setError(null);
 
     try {
-      const response = await eventsService.authenticateGuest(event.id, pin);
+      const guestSessionId = crypto.randomUUID();
+      const response = await eventsService.authenticateGuest(event.id, {
+        guest_session_id: guestSessionId,
+        name: guestName.trim(),
+        face_search_consent: false,
+      });
       
-      if (response.success) {
-        // Store authentication in localStorage
+      if (response.guest?.guest_session_id) {
         const authData = {
           eventId: event.id,
           guestName: guestName.trim(),
+          guestSessionId: response.guest.guest_session_id,
           authenticatedAt: new Date().toISOString(),
         };
         localStorage.setItem(`${STORAGE_KEY_PREFIX}${event.id}`, JSON.stringify(authData));
@@ -58,7 +51,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
         toast.success(`Welcome, ${guestName}!`);
         onAuthenticated();
       } else {
-        setError(response.message || "Authentication failed. Please check your PIN.");
+        setError("Authentication failed. Please try again.");
         toast.error("Authentication failed");
       }
     } catch (err) {
@@ -106,7 +99,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               Welcome to {event.name}
             </h2>
             <p className="text-sm text-text-secondary">
-              Please enter your name and the event PIN to continue
+              Please enter your name to continue
             </p>
           </div>
 
@@ -131,29 +124,6 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               />
             </div>
 
-            {/* PIN Input */}
-            <div className="flex flex-col gap-2">
-              <label htmlFor="pin" className="text-sm font-medium text-text-primary">
-                Event PIN
-              </label>
-              <Input
-                id="pin"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="Enter 4-digit PIN"
-                value={pin}
-                onChange={handlePinChange}
-                disabled={isAuthenticating}
-                className="w-full text-center text-2xl tracking-widest font-mono"
-                maxLength={4}
-                autoComplete="off"
-              />
-              <p className="text-xs text-text-muted">
-                Ask the event host for the PIN if you don't have it
-              </p>
-            </div>
-
             {/* Error Message */}
             {error && (
               <div className="bg-error/10 border border-error/20 rounded-lg p-3">
@@ -166,7 +136,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isAuthenticating || !guestName.trim() || pin.length !== 4}
+              disabled={isAuthenticating || !guestName.trim()}
               isLoading={isAuthenticating}
               className="mt-2"
             >
@@ -183,7 +153,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               <li>• Your photos are private to event guests only</li>
               <li>• No account or sign-up required</li>
               <li>• Original quality preserved</li>
-              <li>• PIN protects event privacy</li>
+              <li>• Access is limited to invited guests</li>
             </ul>
           </div>
         </div>

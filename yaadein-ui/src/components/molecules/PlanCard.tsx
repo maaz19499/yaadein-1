@@ -8,6 +8,11 @@ import { Badge } from "@/components/atoms/Badge"
 import * as SeparatorPrimitive from "@radix-ui/react-separator"
 import { cn } from "@/lib/utils"
 
+export interface AddOn {
+  description: string
+  price: number
+}
+
 export interface PlanData {
   name: string
   price: string | number
@@ -21,6 +26,9 @@ export interface PlanData {
   color: string
   storageGB?: number
   tag?: string | null
+  qrActiveDays?: string
+  uploadWindow?: string
+  addOns?: AddOn[]
 }
 
 export interface PlanCardProps {
@@ -70,19 +78,29 @@ export function PlanCard({ plan, isSelected, onSelect, showInfraCost, className 
 
         <SeparatorPrimitive.Root className="h-[1px] w-full bg-border" />
 
-        <div className="flex justify-between text-sm text-text-secondary font-medium">
-          <div className="flex flex-col items-center">
+        <div className="grid grid-cols-2 gap-3 text-sm">
+          {plan.storageGB && (
+            <div className="flex flex-col">
+              <span className="text-text-muted text-xs">Storage</span>
+              <span className="text-text-primary font-bold">{plan.storageGB}GB</span>
+            </div>
+          )}
+          <div className="flex flex-col">
+            <span className="text-text-muted text-xs">Images</span>
             <span className="text-text-primary font-bold">{plan.photos}</span>
-            <span className="text-xs">Photos</span>
           </div>
-          <div className="flex flex-col items-center">
-            <span className="text-text-primary font-bold">{plan.videos}</span>
-            <span className="text-xs">Videos</span>
-          </div>
-          <div className="flex flex-col items-center">
-            <span className="text-text-primary font-bold">{plan.retentionDays}</span>
-            <span className="text-xs">Retention</span>
-          </div>
+          {plan.qrActiveDays && (
+            <div className="flex flex-col">
+              <span className="text-text-muted text-xs">QR Active</span>
+              <span className="text-text-primary font-bold">{plan.qrActiveDays}</span>
+            </div>
+          )}
+          {plan.uploadWindow && (
+            <div className="flex flex-col">
+              <span className="text-text-muted text-xs">Upload Window</span>
+              <span className="text-text-primary font-bold">{plan.uploadWindow}</span>
+            </div>
+          )}
         </div>
 
         <ul className="flex flex-col gap-3 flex-1">
@@ -93,6 +111,21 @@ export function PlanCard({ plan, isSelected, onSelect, showInfraCost, className 
             </li>
           ))}
         </ul>
+
+        {plan.addOns && plan.addOns.length > 0 && (
+          <>
+            <SeparatorPrimitive.Root className="h-[1px] w-full bg-border" />
+            <div className="space-y-2">
+              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wide">Add-ons Available</p>
+              {plan.addOns.map((addOn, i) => (
+                <div key={i} className="flex items-start justify-between gap-2 text-sm">
+                  <span className="text-text-secondary">{addOn.description}</span>
+                  <span className="text-text-primary font-semibold whitespace-nowrap">+₹{addOn.price}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
 
         {showInfraCost && (
           <p className="text-xs text-text-muted text-center mt-auto">
