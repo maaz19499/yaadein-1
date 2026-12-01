@@ -78,7 +78,7 @@ export function Step3ShareQR({ eventId }: { eventId: string }) {
           Share on WhatsApp
         </Button>
         <Button variant="ghost" fullWidth asChild className="mt-2 text-text-muted hover:text-text-primary">
-          <Link href={`/events/${eventId}`}>
+          <Link href={`/dashboard/events/${eventId}`}>
             View gallery <ArrowRight className="ml-2 h-4 w-4" />
           </Link>
         </Button>

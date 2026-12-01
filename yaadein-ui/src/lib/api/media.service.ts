@@ -75,7 +75,7 @@ const realMediaService = {
         ...(eventId ? { 'X-Event-ID': eventId } : {}),
         ...(guestSessionId ? { 'X-Guest-Session-ID': guestSessionId } : {}),
       },
-      skipAuth: !guestSessionId,
+      skipAuth: !!guestSessionId,
     }),
     
   confirmUpload: (payload: ConfirmUploadPayload, eventId?: string, guestSessionId?: string) =>
@@ -89,7 +89,7 @@ const realMediaService = {
         ...(eventId ? { 'X-Event-ID': eventId } : {}),
         ...(guestSessionId ? { 'X-Guest-Session-ID': guestSessionId } : {}),
       },
-      skipAuth: !guestSessionId,
+      skipAuth: !!guestSessionId,
     }),
     
   async getGallery(eventId: string, params: { albumId?: string; cursor?: string; search?: string; limit: number }): Promise<GalleryResponse> {
@@ -109,7 +109,7 @@ const realMediaService = {
         thumbnail_url?: string | null;
         created_at: string;
       }>>(`/api/v1/events/${eventId}/albums/${params.albumId}`, {
-        skipAuth: true,
+        skipAuth: false,
       });
 
       return {
@@ -131,7 +131,7 @@ const realMediaService = {
       id: string;
       name: string;
     }>>(`/api/v1/events/${eventId}/albums`, {
-      skipAuth: true,
+      skipAuth: false,
     });
 
     return response.map(mapAlbumResponse);

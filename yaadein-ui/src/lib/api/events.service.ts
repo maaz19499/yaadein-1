@@ -97,7 +97,12 @@ const realEventsService = {
     }>(
       '/api/v1/events',
       {
-        slug: slugify(payload.name),
+        name: payload.name,
+        type: payload.type,
+        date: payload.date,
+        city: payload.city,
+        plan: payload.plan,
+        guestPin: payload.guestPin,
         face_search_enabled: payload.enableFaceSearch ?? false,
         is_wedding: payload.type === 'wedding',
       },
@@ -177,7 +182,7 @@ const realEventsService = {
 
   async updateEvent(eventId: string, payload: Partial<Event>, options?: RequestOptions): Promise<Event> {
     const updatePayload: UpdateEventPayload = {
-      slug: payload.slug ?? null,
+      slug: eventId ?? null,
       face_search_enabled: payload.enableFaceSearch ?? null,
       is_wedding: payload.type ? payload.type === 'wedding' : payload.isWedding ?? null,
     };

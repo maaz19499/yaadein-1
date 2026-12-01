@@ -12,11 +12,20 @@ import { Card, CardContent } from "@/components/atoms/Card";
 import { Switch } from "@/components/ui/switch";
 import type { AddOn } from "@/components/molecules/PlanCard";
 
+interface RazorpayPaymentVerificationResponse {
+ razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
 interface Step1ChoosePlanProps {
   eventId: string;
   userId: string;
   selectedPlan: string;
-  onPaymentSuccess: () => void;
+  onPaymentSuccess: ({
+  razorpay_payment_id,
+  razorpay_order_id,
+  razorpay_signature,
+}: RazorpayPaymentVerificationResponse) => void;
   paymentCompleted: boolean;
 }
 
@@ -172,7 +181,13 @@ export function Step1ChoosePlan({
           const result = await verifyResponse.json();
           
           if (result.success) {
-            await onPaymentSuccess();
+            await onPaymentSuccess(
+              {
+              razorpay_order_id: razorpayResponse.razorpay_order_id,
+              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
+              razorpay_signature: razorpayResponse.razorpay_signature,
+              }
+            );
             setLoading(false);
           } else {
             toast.error("Payment verification failed");

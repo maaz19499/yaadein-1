@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Plus, Settings, User } from "lucide-react";
+import { CalendarDays, Plus, Settings, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BottomNavItem {
@@ -15,8 +15,8 @@ interface BottomNavItem {
 const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   { label: "Events", href: "/dashboard", icon: CalendarDays },
   { label: "Create", href: "/dashboard/create-event", icon: Plus },
+  { label: "Billing", href: "/dashboard/billing", icon: CreditCard },
   { label: "Settings", href: "/dashboard/settings", icon: Settings },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
 export function DashboardBottomNav() {

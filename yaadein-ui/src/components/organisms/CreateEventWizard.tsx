@@ -180,12 +180,20 @@ export function CreateEventWizard() {
     }
   };
 
-  const handlePaymentSuccess = async () => {
+  const handlePaymentSuccess = async ({
+  razorpay_payment_id,
+  razorpay_order_id,
+  razorpay_signature,
+}: {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}) => {
     try {
       // Update event status to active after successful payment
       if (createdEventId) {
         console.log('💳 Payment successful, updating event status to active');
-        await eventsService.updateEvent(createdEventId, { status: 'active' });
+        await eventsService.updateEvent(createdEventId, {razorpay_order_id,razorpay_payment_id,razorpay_signature, status: 'active' });
         console.log('✅ Event status updated to active');
       }
       

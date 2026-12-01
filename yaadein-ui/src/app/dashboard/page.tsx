@@ -17,10 +17,12 @@ export const metadata = {
 async function EventGrid({ token }: { token: string | undefined }) {
   let events: Event[] = [];
   try {
+
     events = await eventsService.listEvents({
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       next: { revalidate: 0 },
     });
+    console.log(events)
   } catch {
     events = [];
   }
