@@ -8,13 +8,13 @@ import { GuestUploadScreen } from "@/components/organisms/GuestUploadScreen";
 import { GuestAuthGate } from "@/components/molecules/GuestAuthGate";
 import { Button } from "@/components/atoms/Button";
 import { Spinner } from "@/components/atoms/Spinner";
+import { getGuestAuth } from "@/lib/storage";
+import { logger } from "@/lib/logger";
 import type { Event } from "@/types/api/events.types";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
-
-const STORAGE_KEY_PREFIX = "yaadein_guest_auth_";
 
 function EventNotFoundScreen() {
   return (
@@ -25,7 +25,7 @@ function EventNotFoundScreen() {
           Event not found
         </h1>
         <p className="text-text-secondary text-sm max-w-xs">
-          This event doesn't exist or has expired. The link may be incorrect or the event may have been removed.
+          This event doesn&apos;t exist or has expired. The link may be incorrect or the event may have been removed.
         </p>
       </div>
       <Button variant="primary" asChild>
@@ -76,24 +76,13 @@ export default function EventSlugPage({ params }: PageProps) {
 
         setEvent(fetchedEvent);
 
-        // Check localStorage for existing authentication
-        const storageKey = `${STORAGE_KEY_PREFIX}${fetchedEvent.id}`;
-        const storedAuth = localStorage.getItem(storageKey);
-
-        if (storedAuth) {
-          try {
-            const authData = JSON.parse(storedAuth);
-            if (authData.eventId === fetchedEvent.id && authData.guestName && authData.guestSessionId) {
-              setGuestName(authData.guestName);
-              setIsAuthenticated(true);
-            }
-          } catch (err) {
-            console.error("Failed to parse stored auth:", err);
-            localStorage.removeItem(storageKey);
-          }
+        const storedAuth = getGuestAuth(fetchedEvent.id);
+        if (storedAuth?.guestName) {
+          setGuestName(storedAuth.guestName);
+          setIsAuthenticated(true);
         }
       } catch (err) {
-        console.error("Failed to load event:", err);
+        logger.error("Failed to load event:", err);
         if (isMounted) {
           setEvent(null);
         }
@@ -113,19 +102,8 @@ export default function EventSlugPage({ params }: PageProps) {
 
   const handleAuthenticated = React.useCallback(() => {
     if (event) {
-      // Retrieve guest name from localStorage
-      const storageKey = `${STORAGE_KEY_PREFIX}${event.id}`;
-      const storedAuth = localStorage.getItem(storageKey);
-      
-      if (storedAuth) {
-        try {
-          const authData = JSON.parse(storedAuth);
-          setGuestName(authData.guestName);
-        } catch (err) {
-          console.error("Failed to parse stored auth:", err);
-        }
-      }
-      
+      const storedAuth = getGuestAuth(event.id);
+      if (storedAuth) setGuestName(storedAuth.guestName);
       setIsAuthenticated(true);
     }
   }, [event]);

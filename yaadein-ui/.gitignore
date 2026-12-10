@@ -3,6 +3,8 @@
 # dependencies
 /node_modules
 /.pnp
+.pnpm-store
+/.pnpm-store
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -39,3 +41,4 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example

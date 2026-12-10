@@ -5,6 +5,9 @@ import { eventsService } from "@/lib/api/events.service";
 import { mediaService } from "@/lib/api/media.service";
 import dynamic from "next/dynamic";
 import { Spinner } from "@/components/atoms/Spinner";
+import { logger } from "@/lib/logger";
+import type { Event } from "@/types/api/events.types";
+import type { GalleryResponse } from "@/types/api/gallery.types";
 
 const GalleryScreen = dynamic(() => import("@/components/organisms/GalleryScreen").then((mod) => mod.GalleryScreen), {
   ssr: false,
@@ -21,9 +24,8 @@ interface PageProps {
 }
 
 export default function GalleryPage({ params }: PageProps) {
-  const [event, setEvent] = React.useState<any>(null);
-  const [initialGallery, setInitialGallery] = React.useState<any>(null);
-  const [initialAlbums, setInitialAlbums] = React.useState<any[]>([]);
+  const [event, setEvent] = React.useState<Event | null>(null);
+  const [initialGallery, setInitialGallery] = React.useState<GalleryResponse | null>(null);
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
@@ -34,20 +36,16 @@ export default function GalleryPage({ params }: PageProps) {
         const resolvedParams = await params;
         const { slug } = resolvedParams;
 
-        // Fetch event + initial gallery + albums in parallel
-        const [fetchedEvent, fetchedGallery, fetchedAlbums] = await Promise.all([
-          eventsService.getEvent(slug),
-          mediaService.getGallery(slug, { limit: 30 }),
-          mediaService.getAlbums(slug).catch(() => []),
-        ]);
+        // Resolve the slug to the event UUID once; the gallery API is keyed by UUID.
+        const fetchedEvent = await eventsService.getEvent(slug);
+        const fetchedGallery = await mediaService.getGallery(fetchedEvent.id, { limit: 30 });
 
         if (!isMounted) return;
 
         setEvent(fetchedEvent);
         setInitialGallery(fetchedGallery);
-        setInitialAlbums(fetchedAlbums);
       } catch (err) {
-        console.error("Failed to load gallery data:", err);
+        logger.error("Failed to load gallery data:", err);
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -75,7 +73,7 @@ export default function GalleryPage({ params }: PageProps) {
     <GalleryScreen
       event={event}
       initialData={initialGallery}
-      initialAlbums={initialAlbums}
+      initialAlbums={initialGallery.albums}
     />
   );
 }

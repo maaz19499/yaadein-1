@@ -717,9 +717,6 @@ export const mediaService = {
   getGallery: (eventId: string, params) => 
     api.get<GalleryResponse>(`/events/${eventId}/gallery`, { params }),
 
-  getAlbums: (eventId: string) =>
-    api.get<Album[]>(`/events/${eventId}/albums`),
-
   faceSearch: (eventId: string, imageFile: File) => {
     const form = new FormData();
     form.append('image', imageFile);
@@ -728,6 +725,16 @@ export const mediaService = {
     
   deleteMedia: (mediaId: string) => 
     api.delete<void>(`/media/${mediaId}`),
+
+  // Signed storage URL; the browser downloads straight from storage.
+  getDownloadUrl: (eventId: string, mediaId: string) =>
+    api.get<{ downloadUrl: string }>(`/media/${eventId}/${mediaId}/download`, { params: { redirect: false } }),
+
+  // Multi-file downloads are a server-side ZIP: request, then poll until ready.
+  requestExport: (eventId: string) =>
+    api.post<{ export_id: string }>(`/events/${eventId}/exports`, { scope: 'full_event' }),
+  getExportStatus: (eventId: string, exportId: string) =>
+    api.get<{ status: string; download_url: string | null }>(`/events/${eventId}/exports/${exportId}`),
 };
 ```
 
@@ -1567,6 +1574,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 NEXT_PUBLIC_API_BASE_URL=https://api.yaadein.com
 ```
+
+Razorpay keys are configured on the API (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), not in the UI.
 
 ### Build & Deploy
 

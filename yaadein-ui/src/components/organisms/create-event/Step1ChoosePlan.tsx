@@ -10,357 +10,311 @@ import { plansContent } from "@/content/plans.content";
 import { Button } from "@/components/atoms/Button";
 import { Card, CardContent } from "@/components/atoms/Card";
 import { Switch } from "@/components/ui/switch";
-import type { AddOn } from "@/components/molecules/PlanCard";
+import {
+  paymentsService,
+  PaymentError,
+  type CheckoutResult,
+} from "@/lib/api/payments.service";
 
-interface RazorpayPaymentVerificationResponse {
- razorpay_payment_id: string;
+const CHECKOUT_SCRIPT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+
+interface RazorpayCheckoutResponse {
   razorpay_order_id: string;
+  razorpay_payment_id: string;
   razorpay_signature: string;
 }
-interface Step1ChoosePlanProps {
-  eventId: string;
-  userId: string;
-  selectedPlan: string;
-  onPaymentSuccess: ({
-  razorpay_payment_id,
-  razorpay_order_id,
-  razorpay_signature,
-}: RazorpayPaymentVerificationResponse) => void;
-  paymentCompleted: boolean;
+
+interface RazorpayCheckoutOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: RazorpayCheckoutResponse) => void;
+  theme?: { color: string };
+  modal?: { ondismiss: () => void };
+}
+
+interface RazorpayInstance {
+  open: () => void;
+  on: (event: "payment.failed", handler: (response: { error?: { description?: string } }) => void) => void;
 }
 
 declare global {
   interface Window {
-    Razorpay: any;
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
   }
 }
 
+interface Step1ChoosePlanProps {
+  eventId: string;
+  selectedPlan: string;
+  /** Called once the API has verified the payment and activated the event. */
+  onPaymentSuccess: () => void;
+  paymentCompleted: boolean;
+}
+
+function loadCheckoutScript(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${CHECKOUT_SCRIPT_SRC}"]`);
+    const script = existing ?? document.createElement("script");
+    script.addEventListener("load", () => resolve(), { once: true });
+    script.addEventListener("error", () => reject(new Error("Failed to load payment system")), { once: true });
+    if (!existing) {
+      script.src = CHECKOUT_SCRIPT_SRC;
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  });
+}
+
+const formatRupees = (value: number) => value.toLocaleString("en-IN");
+
 export function Step1ChoosePlan({
   eventId,
-  userId,
   selectedPlan,
   onPaymentSuccess,
-  paymentCompleted
+  paymentCompleted,
 }: Step1ChoosePlanProps) {
   const { control } = useFormContext<CreateEventFormData>();
   const [loading, setLoading] = React.useState(false);
-  const [scriptLoaded, setScriptLoaded] = React.useState(false);
-  const [scriptError, setScriptError] = React.useState(false);
-  const [selectedAddOns, setSelectedAddOns] = React.useState<number[]>([]);
+  const [selectedAddOns, setSelectedAddOns] = React.useState<string[]>([]);
 
-  const selectedPlanData = plansContent.find(p => p.id === selectedPlan);
+  const selectedPlanData = plansContent.find((p) => p.id === selectedPlan);
   const basePlanAmount = selectedPlanData?.price || 0;
-  
-  // Calculate total amount including add-ons
-  const addOnsTotal = selectedAddOns.reduce((total, index) => {
-    const addOn = selectedPlanData?.addOns?.[index];
+
+  const addOnsTotal = selectedAddOns.reduce((total, code) => {
+    const addOn = selectedPlanData?.addOns?.find((a) => a.code === code);
     return total + (addOn?.price || 0);
   }, 0);
-  
-  const amount = basePlanAmount + addOnsTotal;
 
-  // Reset selected add-ons when plan changes
-  React.useEffect(() => {
+  // Shown for information only. The API prices the order and Razorpay charges that amount.
+  const displayAmount = basePlanAmount + addOnsTotal;
+
+  const handlePlanSelected = (onChange: (plan: string) => void, plan: string) => {
     setSelectedAddOns([]);
-  }, [selectedPlan]);
+    onChange(plan);
+  };
 
-  const toggleAddOn = (index: number) => {
-    setSelectedAddOns(prev =>
-      prev.includes(index)
-        ? prev.filter(i => i !== index)
-        : [...prev, index]
+  const toggleAddOn = (code: string) => {
+    setSelectedAddOns((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
     );
   };
 
-  // Load Razorpay script dynamically in useEffect
-  React.useEffect(() => {
-    // Check if script is already loaded
-    if (window.Razorpay) {
-      setScriptLoaded(true);
-      return;
-    }
-
-    // Check if script tag already exists
-    const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
-    if (existingScript) {
-      // Script exists but might not be loaded yet
-      existingScript.addEventListener('load', () => {
-        setScriptLoaded(true);
-      });
-      existingScript.addEventListener('error', () => {
-        setScriptError(true);
-        toast.error("Failed to load payment system");
-      });
-      return;
-    }
-
-    // Create and load script
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    
-    script.onload = () => {
-      setScriptLoaded(true);
-      console.log('✅ Razorpay script loaded successfully');
-    };
-    
-    script.onerror = () => {
-      setScriptError(true);
-      toast.error("Failed to load payment system");
-      console.error('❌ Failed to load Razorpay script');
-    };
-
-    document.body.appendChild(script);
-
-    // Cleanup function
-    return () => {
-      // Don't remove script on unmount to allow reuse
-      // script.remove();
-    };
-  }, []);
-
   const handlePayment = async () => {
-    if (!scriptLoaded) {
-      toast.error("Payment system is loading, please wait...");
-      return;
-    }
-    
+    if (!selectedPlanData) return;
     setLoading(true);
 
     try {
-      // Prepare add-ons data for API
-      const selectedAddOnsData = selectedAddOns.map(index => ({
-        description: selectedPlanData?.addOns?.[index]?.description || '',
-        price: selectedPlanData?.addOns?.[index]?.price || 0,
-      }));
+      await loadCheckoutScript();
+      const Razorpay = window.Razorpay;
+      if (!Razorpay) throw new Error("Failed to load payment system");
 
-      // Step 1: Create order
-      const response = await fetch('/api/payment/create-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount,
-          currency: 'INR',
-          receipt: `event_${eventId}`,
-          notes: {
-            eventId,
-            userId,
-            plan: selectedPlan,
-            addOns: selectedAddOnsData,
-          },
-        }),
+      const order = await paymentsService.createOrder({
+        eventId,
+        plan: selectedPlan,
+        addOnIds: selectedAddOns,
       });
 
-      const { data } = await response.json();
-
-      // Step 2: Initialize Razorpay
-      const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
-        amount: data.amount,
-        currency: data.currency,
-        name: 'Yaadein',
-        description: `${selectedPlanData?.name} Plan - Event Payment`,
-        order_id: data.orderId,
-        handler: async (razorpayResponse: any) => {
-          // Step 3: Verify payment
-          const verifyResponse = await fetch('/api/payment/verify', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              razorpay_order_id: razorpayResponse.razorpay_order_id,
-              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-              razorpay_signature: razorpayResponse.razorpay_signature,
-              user_id: userId,
-              event_id: eventId,
-              plan: selectedPlan,
-              amount: amount,
-              addOns: selectedAddOnsData,
-            }),
-          });
-
-          const result = await verifyResponse.json();
-          
-          if (result.success) {
-            await onPaymentSuccess(
-              {
-              razorpay_order_id: razorpayResponse.razorpay_order_id,
-              razorpay_payment_id: razorpayResponse.razorpay_payment_id,
-              razorpay_signature: razorpayResponse.razorpay_signature,
-              }
-            );
-            setLoading(false);
-          } else {
-            toast.error("Payment verification failed");
-            setLoading(false);
+      const verify = async (response: RazorpayCheckoutResponse) => {
+        const result: CheckoutResult = {
+          razorpayOrderId: response.razorpay_order_id,
+          razorpayPaymentId: response.razorpay_payment_id,
+          razorpaySignature: response.razorpay_signature,
+        };
+        try {
+          const verified = await paymentsService.verify(result);
+          if (verified.eventStatus !== "active") {
+            throw new Error("Payment was received but the event is not active yet.");
           }
-        },
-        prefill: {
-          name: '',
-          email: '',
-          contact: '',
-        },
-        theme: {
-          color: '#C4622D'
-        },
+          onPaymentSuccess();
+        } catch (error) {
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : "We could not confirm your payment. If you were charged, contact support."
+          );
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const checkout = new Razorpay({
+        key: order.keyId,
+        amount: order.amountPaise,
+        currency: order.currency,
+        name: "Yaadein",
+        description: `${selectedPlanData.name} Plan - Event Payment`,
+        order_id: order.orderId,
+        handler: (response) => void verify(response),
+        theme: { color: "#C4622D" },
         modal: {
           ondismiss: () => {
             setLoading(false);
             toast.info("Payment cancelled");
           },
         },
-      };
-
-      const razorpay = new window.Razorpay(options);
-      razorpay.open();
+      });
+      checkout.on("payment.failed", (response) => {
+        toast.error(response.error?.description ?? "Payment failed. Please try again.");
+      });
+      checkout.open();
     } catch (error) {
-      console.error('Payment error:', error);
       setLoading(false);
-      toast.error("Failed to initiate payment");
+      toast.error(
+        error instanceof PaymentError || error instanceof Error
+          ? error.message
+          : "Failed to initiate payment"
+      );
     }
   };
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="mb-6">
-          <h2 className="text-xl font-display font-semibold text-text-primary">Choose a Plan</h2>
-          <p className="text-sm text-text-secondary mt-1">
-            Select the storage and features that fit your event.
-          </p>
-        </div>
+      <div className="mb-6">
+        <h2 className="text-xl font-display font-semibold text-text-primary">Choose a Plan</h2>
+        <p className="text-sm text-text-secondary mt-1">
+          Select the storage and features that fit your event.
+        </p>
+      </div>
 
-        <Controller
-          name="plan"
-          control={control}
-          render={({ field, fieldState }) => (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {plansContent.map((plan) => (
-                  <PlanCard
-                    key={plan.id}
-                    plan={plan}
-                    isSelected={field.value === plan.id}
-                    onSelect={() => field.onChange(plan.id)}
-                  />
-                ))}
-              </div>
-              {fieldState.error && (
-                <p className="text-sm text-error mt-2">{fieldState.error.message}</p>
-              )}
-            </>
-          )}
-        />
-
-        {/* Add-ons Section */}
-        {selectedPlanData?.addOns && selectedPlanData.addOns.length > 0 && (
-          <Card variant="elevated" className="mt-6">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-display font-semibold text-text-primary mb-4">
-                Add-ons for {selectedPlanData.name} Plan
-              </h3>
-              <div className="space-y-4">
-                {selectedPlanData.addOns.map((addOn, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg hover:bg-surface-tertiary transition-colors"
-                  >
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-text-primary">
-                        {addOn.description}
-                      </p>
-                      <p className="text-xs text-text-secondary mt-1">
-                        Additional ₹{addOn.price}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm font-semibold text-text-primary">
-                        +₹{addOn.price}
-                      </span>
-                      <Switch
-                        checked={selectedAddOns.includes(index)}
-                        onCheckedChange={() => toggleAddOn(index)}
-                        size="default"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Payment Section */}
-        <div className="mt-8 pt-6 border-t border-border">
-          {paymentCompleted ? (
-            <div className="flex items-center justify-center gap-2 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg">
-              <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
-              <p className="text-sm font-medium text-green-700 dark:text-green-300">
-                Payment completed successfully! You can now continue.
-              </p>
+      <Controller
+        name="plan"
+        control={control}
+        render={({ field, fieldState }) => (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {plansContent.map((plan) => (
+                <PlanCard
+                  key={plan.id}
+                  plan={plan}
+                  isSelected={field.value === plan.id}
+                  onSelect={() => handlePlanSelected(field.onChange, plan.id)}
+                />
+              ))}
             </div>
-          ) : (
+            {fieldState.error && (
+              <p className="text-sm text-error mt-2">{fieldState.error.message}</p>
+            )}
+          </>
+        )}
+      />
+
+      {/* Add-ons Section */}
+      {selectedPlanData?.addOns && selectedPlanData.addOns.length > 0 && (
+        <Card variant="elevated" className="mt-6">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-display font-semibold text-text-primary mb-4">
+              Add-ons for {selectedPlanData.name} Plan
+            </h3>
             <div className="space-y-4">
-              <div className="space-y-3">
+              {selectedPlanData.addOns.map((addOn) => (
+                <div
+                  key={addOn.code}
+                  className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg hover:bg-surface-tertiary transition-colors"
+                >
+                  <div className="flex-1">
+                    <p id={`addon-${addOn.code}`} className="text-sm font-medium text-text-primary">
+                      {addOn.description}
+                    </p>
+                    <p className="text-xs text-text-secondary mt-1">
+                      Additional ₹{addOn.price}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-semibold text-text-primary">
+                      +₹{addOn.price}
+                    </span>
+                    <Switch
+                      checked={selectedAddOns.includes(addOn.code)}
+                      onCheckedChange={() => toggleAddOn(addOn.code)}
+                      aria-labelledby={`addon-${addOn.code}`}
+                      size="default"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Payment Section */}
+      <div className="mt-8 pt-6 border-t border-border">
+        {paymentCompleted ? (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-2 p-4 bg-success/10 border border-success/30 rounded-lg"
+          >
+            <CheckCircle2 className="w-5 h-5 text-success" aria-hidden="true" />
+            <p className="text-sm font-medium text-success">
+              Payment completed successfully! You can now continue.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
+                <div>
+                  <p className="text-sm font-medium text-text-primary">
+                    {selectedPlanData?.name} Plan
+                  </p>
+                  <p className="text-xs text-text-secondary mt-1">Base plan price</p>
+                </div>
+                <p className="text-xl font-display font-semibold text-text-primary">
+                  ₹{formatRupees(basePlanAmount)}
+                </p>
+              </div>
+
+              {addOnsTotal > 0 && (
                 <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
                   <div>
                     <p className="text-sm font-medium text-text-primary">
-                      {selectedPlanData?.name} Plan
+                      Add-ons ({selectedAddOns.length})
                     </p>
                     <p className="text-xs text-text-secondary mt-1">
-                      Base plan price
+                      {selectedAddOns
+                        .map((code) => selectedPlanData?.addOns?.find((a) => a.code === code)?.description)
+                        .join(", ")}
                     </p>
                   </div>
                   <p className="text-xl font-display font-semibold text-text-primary">
-                    ₹{basePlanAmount.toLocaleString('en-IN')}
+                    +₹{formatRupees(addOnsTotal)}
                   </p>
                 </div>
-                
-                {addOnsTotal > 0 && (
-                  <div className="flex items-center justify-between p-4 bg-surface-secondary rounded-lg">
-                    <div>
-                      <p className="text-sm font-medium text-text-primary">
-                        Add-ons ({selectedAddOns.length})
-                      </p>
-                      <p className="text-xs text-text-secondary mt-1">
-                        {selectedAddOns.map(i => selectedPlanData?.addOns?.[i]?.description).join(', ')}
-                      </p>
-                    </div>
-                    <p className="text-xl font-display font-semibold text-text-primary">
-                      +₹{addOnsTotal.toLocaleString('en-IN')}
-                    </p>
-                  </div>
-                )}
-                
-                <div className="flex items-center justify-between p-4 bg-brand-primary/10 border border-brand-primary/20 rounded-lg">
-                  <div>
-                    <p className="text-sm font-bold text-text-primary">
-                      Total Amount
-                    </p>
-                    <p className="text-xs text-text-secondary mt-1">
-                      Complete payment to proceed
-                    </p>
-                  </div>
-                  <p className="text-2xl font-display font-bold text-brand-primary">
-                    ₹{amount.toLocaleString('en-IN')}
-                  </p>
+              )}
+
+              <div className="flex items-center justify-between p-4 bg-brand-primary/10 border border-brand-primary/20 rounded-lg">
+                <div>
+                  <p className="text-sm font-bold text-text-primary">Total Amount</p>
+                  <p className="text-xs text-text-secondary mt-1">Complete payment to proceed</p>
                 </div>
+                <p className="text-2xl font-display font-bold text-brand-primary">
+                  ₹{formatRupees(displayAmount)}
+                </p>
               </div>
-              
-              <Button
-                variant="primary"
-                onClick={handlePayment}
-                disabled={loading || !scriptLoaded}
-                isLoading={loading}
-                className="w-full"
-              >
-                {loading ? 'Processing...' : `Pay ₹${amount.toLocaleString('en-IN')}`}
-              </Button>
-              
-              <p className="text-xs text-text-secondary text-center">
-                Secure payment powered by Razorpay
-              </p>
             </div>
-          )}
-        </div>
+
+            <Button
+              variant="primary"
+              onClick={handlePayment}
+              disabled={loading || !selectedPlanData}
+              isLoading={loading}
+              className="w-full"
+            >
+              {loading ? "Processing..." : `Pay ₹${formatRupees(displayAmount)}`}
+            </Button>
+
+            <p className="text-xs text-text-secondary text-center">
+              Secure payment powered by Razorpay
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

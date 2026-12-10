@@ -19,29 +19,15 @@ export interface Event {
   createdAt: string;
   enableFaceSearch: boolean;
   shareUrl?: string;
+  /** Only returned by the API to the event's host (or an admin). */
   guestPin?: string;
+  /** True when guests must enter a PIN. Safe to expose to everyone. */
+  hasPin?: boolean;
   hostId?: string | null;
   storageExpiresAt?: string | null;
   uploadExpiresAt?: string | null;
   faceClustered?: boolean;
   isWedding?: boolean;
-  razorpay_order_id?: string;
-  razorpay_payment_id?: string;
-  razorpay_signature?: string
-}
-
-export interface EventPublic {
-  id: string;
-  slug: string;
-  plan: PlanTier | null;
-  enableFaceSearch: boolean;
-  isWedding: boolean;
-}
-
-export interface CreateEventPayload {
-  slug: string;
-  face_search_enabled?: boolean;
-  is_wedding?: boolean;
 }
 
 export interface LegacyCreateEventPayload {
@@ -55,23 +41,31 @@ export interface LegacyCreateEventPayload {
   enableFaceSearch?: boolean;
 }
 
+/** Fields a host may edit. Status and plan change only through payment. */
 export interface UpdateEventPayload {
-  slug?: string | null;
-  face_search_enabled?: boolean | null;
-  is_wedding?: boolean | null;
+  name?: string;
+  type?: EventType;
+  date?: string;
+  city?: string;
+  coverPhotoUrl?: string;
+  guestPin?: string;
+  enableFaceSearch?: boolean;
+  isWedding?: boolean;
 }
 
 export interface GuestCreatePayload {
-  guest_session_id: string;
+  guestSessionId: string;
   name: string;
   phone?: string | null;
-  face_search_consent: boolean;
+  faceSearchConsent: boolean;
+  /** Required when the event has a PIN. */
+  pin?: string;
 }
 
 export interface GuestSession {
-  guest_session_id: string;
+  guestSessionId: string;
   name: string | null;
-  face_search_consent: boolean;
+  faceSearchConsent: boolean;
 }
 
 export interface GuestRegistrationResponse {

@@ -1,10 +1,8 @@
-import type { PlanTier } from '@/types/api/events.types';
 import type { PlanData, AddOn } from '@/components/molecules/PlanCard';
 
 export interface PlanContent extends PlanData {
   id: string;
   price: number;
-  infraCost: number;
   storageGB: number;
   tag: string | null;
   qrActiveDays?: string;
@@ -30,23 +28,24 @@ export const HOST_PLANS: PlanContent[] = [
       'Standard Downloads',
       '50GB Storage'
     ],
-    infraCost: 0,
     color: '#C4622D',
     storageGB: 50,
     tag: null,
     addOns: [
       {
+        code: 'qr_2_days',
         description: '2 more days of QR link active',
         price: 50
       },
       {
+        code: 'qr_5_days',
         description: '5 more days of QR link active',
         price: 100
       }
     ]
   },
   {
-    id: 'pro',
+    id: 'premium',
     name: 'Pro',
     price: 999,
     priceUnit: '/event',
@@ -63,17 +62,18 @@ export const HOST_PLANS: PlanContent[] = [
       'Extended Retention',
       '100GB Storage'
     ],
-    infraCost: 0,
     isRecommended: true,
     color: '#D4A853',
     storageGB: 100,
     tag: 'Most Popular',
     addOns: [
       {
+        code: 'qr_2_days',
         description: '2 more days of QR link active',
         price: 50
       },
       {
+        code: 'qr_5_days',
         description: '5 more days of QR link active',
         price: 100
       }
@@ -91,7 +91,6 @@ export const PHOTOGRAPHER_PLANS: PlanContent[] = [
     videos: '50',
     retentionDays: '30 Days',
     features: ['1 Active Event', 'Basic Portfolio Page', 'Self-Managed Uploads'],
-    infraCost: 100,
     color: '#6B6567',
     storageGB: 20,
     tag: 'Free Trial',
@@ -105,7 +104,6 @@ export const PHOTOGRAPHER_PLANS: PlanContent[] = [
     videos: 'Unlimited',
     retentionDays: '365 Days',
     features: ['10 Active Events', 'Custom Subdomain', 'Face Search Integration', 'Client Delivery Portal'],
-    infraCost: 800,
     isRecommended: true,
     color: '#C4622D',
     storageGB: 250,
@@ -120,7 +118,6 @@ export const PHOTOGRAPHER_PLANS: PlanContent[] = [
     videos: 'Unlimited (4K)',
     retentionDays: 'Forever',
     features: ['Unlimited Events', 'Full White-labeling', 'Dedicated Subdomain', '1-click Client Delivery', 'Priority Support'],
-    infraCost: 2400,
     color: '#D4A853',
     storageGB: 1000,
     tag: 'Ultimate',

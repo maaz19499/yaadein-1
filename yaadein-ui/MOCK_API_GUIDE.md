@@ -92,16 +92,16 @@ When mock API is enabled, you'll see console logs like:
 
 This helps you verify that the mock system is active.
 
-## Testing the Payment Flow with Mock API
+## Payments with the Mock API
 
-With mock API enabled, you can test the complete payment integration:
+Mock mode covers events only. **Payments are not mocked.** The payment routes (`/api/payment/create-order` and `/api/payment/verify`) always relay to the real API at `NEXT_PUBLIC_API_BASE_URL`, which creates the Razorpay order and activates the event.
 
-1. **Step 0**: Fill event details → Mock event created
-2. **Step 1**: Select plan → Payment button appears
-3. **Step 2**: Complete payment → Payment saved to Supabase
-4. **Step 3**: Continue to customize gallery
+So in mock mode:
 
-The payment system still uses **real Razorpay** even with mock API enabled, so payment records are saved to your actual Supabase database.
+1. **Step 0**: Fill event details → a mock event is created in memory (the real API does not know about it)
+2. **Step 1**: Selecting a plan and paying will fail, because the real API has no record of the mock event
+
+To test payments, run with `NEXT_PUBLIC_USE_MOCK_API=false`, start the API with Razorpay **test** keys (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`) and use Razorpay's test cards.
 
 ## Switching Back to Real API
 

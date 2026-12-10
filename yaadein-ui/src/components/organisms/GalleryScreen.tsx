@@ -1,19 +1,17 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence } from "framer-motion";
 import {
-  ChevronLeft, Share2, Download, Search, ScanFace, Play, X, ChevronRight, Loader2, Camera,
+  ChevronLeft, Share2, Search, ScanFace, Play, X, Camera,
 } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 
 import type { Event } from "@/types/api/events.types";
-import type { Media } from "@/types/api/media.types";
 import type { Album, GalleryResponse } from "@/types/api/gallery.types";
 
 import { mediaService } from "@/lib/api/media.service";
@@ -27,6 +25,7 @@ import { Badge } from "@/components/atoms/Badge";
 import { Spinner } from "@/components/atoms/Spinner";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
+import { MediaLightbox } from "@/components/organisms/MediaLightbox";
 import { cn } from "@/lib/utils";
 
 const GALLERY_LIMIT = 30;
@@ -35,106 +34,6 @@ interface GalleryScreenProps {
   event: Event;
   initialData: GalleryResponse;
   initialAlbums: Album[];
-}
-
-// ─── Lightbox ────────────────────────────────────────────────────────────────
-function Lightbox({
-  media,
-  initialIndex,
-  onClose,
-}: {
-  media: Media[];
-  initialIndex: number;
-  onClose: () => void;
-}) {
-  const [index, setIndex] = React.useState(initialIndex);
-  const current = media[index];
-
-  const prev = () => setIndex((i) => (i - 1 + media.length) % media.length);
-  const next = () => setIndex((i) => (i + 1) % media.length);
-
-  React.useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
-  const handleDownload = async () => {
-    if (!current?.url) return;
-    const a = document.createElement("a");
-    a.href = current.url;
-    a.download = `photo-${current.id}`;
-    a.target = "_blank";
-    a.click();
-  };
-
-  if (!current) return null;
-  return (
-    <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 text-white">
-        <span className="text-sm text-white/60">{index + 1} / {media.length}</span>
-        <div className="flex gap-3">
-          <button onClick={handleDownload} className="p-2 rounded-full hover:bg-white/10 transition-colors" aria-label="Download">
-            <Download className="h-5 w-5" />
-          </button>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 transition-colors" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 relative flex items-center justify-center">
-        <button
-          onClick={prev}
-          className="absolute left-2 z-10 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white transition-colors"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.15 }}
-            className="relative w-full h-full"
-          >
-            {current.type === "video" ? (
-              <video
-                src={current.url}
-                controls
-                className="max-h-full max-w-full mx-auto"
-                style={{ maxHeight: "calc(100vh - 120px)" }}
-              />
-            ) : (
-              <Image
-                src={current.url}
-                alt="Gallery photo"
-                fill
-                className="object-contain"
-                unoptimized
-                priority
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        <button
-          onClick={next}
-          className="absolute right-2 z-10 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white transition-colors"
-          aria-label="Next"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      </div>
-    </div>
-  );
 }
 
 // ─── Slideshow Viewer Dynamic Import ──────────────────────────────────────────
@@ -264,13 +163,12 @@ function FaceSearchDialog({
 // ─── Main Component ───────────────────────────────────────────────────────────
 export function GalleryScreen({ event, initialData, initialAlbums }: GalleryScreenProps) {
   const router = useRouter();
-  const prefersReducedMotion = useReducedMotion();
+  const queryClient = useQueryClient();
 
   const [activeAlbum, setActiveAlbum] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [newMediaCount, setNewMediaCount] = React.useState(0);
-  const [realtimeMedia, setRealtimeMedia] = React.useState<Media[]>([]);
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [showSlideshow, setShowSlideshow] = React.useState(false);
   const [faceSearchOpen, setFaceSearchOpen] = React.useState(false);
@@ -285,14 +183,15 @@ export function GalleryScreen({ event, initialData, initialAlbums }: GalleryScre
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // Realtime subscription
+  // Realtime: a photo just became visible, so refetch the list from the API
+  // (the row Supabase sends has no URLs and uses database column names).
   React.useEffect(() => {
-    const unsubscribe = subscribeToGallery(event.id, (media) => {
-      setRealtimeMedia((prev) => [media, ...prev]);
+    const unsubscribe = subscribeToGallery(event.id, () => {
       setNewMediaCount((c) => c + 1);
+      void queryClient.invalidateQueries({ queryKey: ["gallery", event.id] });
     });
     return unsubscribe;
-  }, [event.id]);
+  }, [event.id, queryClient]);
 
   // Infinite query
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
@@ -326,12 +225,10 @@ export function GalleryScreen({ event, initialData, initialAlbums }: GalleryScre
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const allMedia = React.useMemo(() => {
-    const queryMedia = data?.pages.flatMap((p) => p.media) ?? initialData.media;
-    const ids = new Set(queryMedia.map((m) => m.id));
-    const deduped = [...realtimeMedia.filter((m) => !ids.has(m.id)), ...queryMedia];
-    return deduped;
-  }, [data, realtimeMedia, initialData.media]);
+  const allMedia = React.useMemo(
+    () => data?.pages.flatMap((p) => p.media) ?? initialData.media,
+    [data, initialData.media]
+  );
 
   const displayMedia = faceHighlightIds.length > 0
     ? allMedia.filter((m) => faceHighlightIds.includes(m.id))
@@ -512,7 +409,7 @@ export function GalleryScreen({ event, initialData, initialAlbums }: GalleryScre
 
       {/* Lightbox */}
       {lightboxIndex !== null && (
-        <Lightbox
+        <MediaLightbox
           media={displayMedia}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}

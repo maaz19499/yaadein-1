@@ -3,6 +3,7 @@
 import * as React from "react"
 import QRCode from "qrcode"
 import { cn } from "@/lib/utils"
+import { logger } from "@/lib/logger"
 
 export interface QRCodeFrameProps extends React.HTMLAttributes<HTMLDivElement> {
   value: string
@@ -24,7 +25,7 @@ const QRCodeFrame = React.forwardRef<HTMLDivElement, QRCodeFrameProps>(
           },
         })
           .then((url) => setQrDataUrl(url))
-          .catch((err) => console.error("Error generating QR Code", err))
+          .catch((err) => logger.error("Error generating QR Code", err))
       }
     }, [value, size])
 
@@ -38,6 +39,8 @@ const QRCodeFrame = React.forwardRef<HTMLDivElement, QRCodeFrameProps>(
         {...props}
       >
         {qrDataUrl ? (
+          // A generated data: URI has nothing for next/image to optimise.
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={qrDataUrl}
             alt="QR Code"

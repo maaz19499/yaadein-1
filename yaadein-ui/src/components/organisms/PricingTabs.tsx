@@ -3,12 +3,10 @@
 import * as React from "react";
 import { HOST_PLANS, PHOTOGRAPHER_PLANS } from "@/content/plans.content";
 import { PlanCard } from "@/components/molecules/PlanCard";
-import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 
 export function PricingTabs() {
-  const [showInfraCost, setShowInfraCost] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState("host");
 
   return (
@@ -37,18 +35,6 @@ export function PricingTabs() {
           </TabsList>
         </Tabs> */}
 
-        {/* {activeTab === "host" && (
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold text-text-secondary">
-              Show infra cost basis
-            </span>
-            <Switch
-              checked={showInfraCost}
-              onCheckedChange={setShowInfraCost}
-              aria-label="Toggle infra cost visibility"
-            />
-          </div>
-        )} */}
       </div>
 
       {/* Plans Content Grid */}
@@ -63,7 +49,6 @@ export function PricingTabs() {
               >
                 <PlanCard
                   plan={plan}
-                  showInfraCost={showInfraCost}
                   className={
                     plan.id === "starter"
                       ? "bg-surface-secondary border-2 border-dashed border-border shadow-none"
@@ -85,7 +70,6 @@ export function PricingTabs() {
               >
                 <PlanCard
                   plan={plan}
-                  showInfraCost={false}
                   className={
                     plan.id === "starter"
                       ? "bg-surface-secondary border-2 border-dashed border-border shadow-none"

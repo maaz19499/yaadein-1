@@ -98,7 +98,7 @@ Content-Type: application/json
 |----------|--------|---------------|-------------|
 | `/api/payment/create-order` | POST | Yes | Create Razorpay order |
 | `/api/payment/verify` | POST | Yes | Verify payment signature |
-| `/api/webhooks/payment` | POST | No | Razorpay webhook handler |
+| `/api/v1/payments/webhook` (API) | POST | No (signature) | Razorpay webhook handler |
 
 ---
 
@@ -123,7 +123,7 @@ Content-Type: application/json
   "type": string,                    // Optional: "wedding" | "birthday" | "graduation" | "corporate" | "engagement" | "other"
   "date": string,                    // Required: ISO 8601 datetime, must be today or future
   "city": string,                    // Required: City name (min 2 chars)
-  "plan": string,                    // Required: "basic" | "pro"
+  "plan": string,                    // Required: "basic" | "premium" ("pro" is an alias)
   "guestPin": string,                // Required: 4-digit numeric PIN for guest uploads
   "enableFaceSearch": boolean        // Optional: Enable face search feature (default: false)
 }
@@ -134,9 +134,9 @@ Content-Type: application/json
 - `type`: Optional enum value
 - `date`: ISO 8601 format, cannot be in the past
 - `city`: Minimum 2 characters
-- `plan`: Must be "basic" or "pro"
+- `plan`: Must be "basic" or "premium" ("pro" is accepted and stored as "premium")
 - `guestPin`: Exactly 4 digits, numeric only
-- `enableFaceSearch`: Boolean, only available for Pro plan
+- `enableFaceSearch`: Boolean, only available for the premium plan
 
 **Success Response (201 Created):**
 ```typescript
@@ -147,7 +147,7 @@ Content-Type: application/json
   "type": string,                    // Event type if provided
   "date": string,                    // ISO 8601 timestamp
   "city": string,                    // City name
-  "plan": string | null,             // Plan tier: "basic" | "pro" | null (null until payment)
+  "plan": string | null,             // Plan tier: "basic" | "premium" | null (null until payment)
   "status": string,                  // "pending" (awaiting payment) | "active" | "expired" | "archived"
   "guestPin": string,                // 4-digit PIN for guest access
   "enableFaceSearch": boolean,       // Face search enabled flag
@@ -609,154 +609,126 @@ const mappedMedia = media.map(m => ({
 
 ### 3.10 Create Payment Order
 
-**Endpoint:** `POST /api/payment/create-order`
+**Endpoint:** `POST /api/payment/create-order` (Next.js route, relays to `POST /api/v1/payments/orders`)
 
-**Authentication:** Required (Bearer token)
-
-**Request Headers:**
-```http
-Authorization: Bearer <access_token>
-Content-Type: application/json
-```
+**Authentication:** Required. The route reads the signed-in user's session and sends it to the API as a Bearer token. A signed-out request gets `401` from the route without calling the API.
 
 **Request Body:**
 ```typescript
 {
-  "amount": number,                  // Required: Amount in paise (INR * 100)
-  "currency": string,                // Optional: Currency code (default: "INR")
-  "receipt": string,                 // Optional: Receipt identifier (e.g., "event_{eventId}")
-  "notes": {                         // Optional: Metadata
-    "plan": string,                  // Plan tier: "basic" | "pro"
-    "event_id": string,              // Event UUID
-    "user_id": string                // User UUID
-  }
+  "eventId": string,                 // Required: UUID of the event (must be status "pending")
+  "plan": string,                    // Required by the route: "basic" | "premium" ("pro" is accepted as an alias)
+  "addOnIds": string[]               // Optional: e.g. "qr_2_days", "qr_5_days"
 }
 ```
 
-**Plan Pricing:**
-- Basic: ₹599 → amount: 59900 paise
-- Pro: ₹999 → amount: 99900 paise
+The route forwards only these three fields. **The client never sends an amount, currency or user id.** The API prices the order from `src/core/plans.py`:
+
+| Item | Price |
+|---|---|
+| `basic` plan | ₹599 (59900 paise) |
+| `premium` plan | ₹999 (99900 paise) |
+| `qr_2_days` add-on | ₹50 (+2 upload days) |
+| `qr_5_days` add-on | ₹100 (+5 upload days) |
+
+The API stores the chosen plan on the event at this step, because the event is created before the host picks a plan at checkout.
 
 **Success Response (201 Created):**
 ```typescript
 {
-  "success": true,
-  "data": {
-    "orderId": string,               // Razorpay order ID (e.g., "order_MNopQRstUVwxYZ")
-    "amount": number,                // Amount in paise
-    "amountInINR": number,           // Amount in INR (amount / 100)
-    "currency": string,              // "INR"
-    "receipt": string,               // Receipt identifier
-    "status": string,                // "created"
-    "createdAt": number              // Unix timestamp
-  },
-  "message": "Order created successfully"
+  "paymentId": string,               // Yaadein payment record id
+  "orderId": string,                 // Razorpay order id
+  "amountPaise": number,             // Plan price plus add-ons, decided by the API
+  "currency": string,                // "INR"
+  "keyId": string                    // Razorpay public key id for Checkout
 }
 ```
 
 **Error Responses:**
-- `400 Bad Request`: Invalid amount (must be > 0)
-- `401 Unauthorized`: Missing or invalid authentication
-- `500 Internal Server Error`: Razorpay API error
+- `400 Bad Request`: `eventId` or `plan` missing (from the Next.js route); unknown plan or add-on; plan that cannot be bought online
+- `401 Unauthorized`: Not signed in
+- `403 Forbidden`: Caller is not the event's host or an admin
+- `404 Not Found`: Event does not exist
+- `409 Conflict`: Event is not `pending`, so it does not need payment
+- `502 Bad Gateway`: Razorpay failed to create the order, or the Next.js route could not reach the API
+- `503 Service Unavailable`: Razorpay keys are not configured on the API
 
 **Frontend Flow:**
 ```typescript
-// From Step1ChoosePlan component
-const orderResponse = await fetch('/api/payment/create-order', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    amount: planPrice * 100, // Convert to paise
-    currency: 'INR',
-    receipt: `event_${eventId}`,
-    notes: { plan: selectedPlan, event_id: eventId, user_id: userId }
-  })
-});
+import { paymentsService } from '@/lib/api/payments.service';
 
-const { data: order } = await orderResponse.json();
-// Use order.orderId to open Razorpay checkout
+const order = await paymentsService.createOrder({ eventId, plan, addOnIds });
+// Open Razorpay Checkout with order.orderId and order.keyId
 ```
 
 ---
 
 ### 3.11 Verify Payment
 
-**Endpoint:** `POST /api/payment/verify`
+**Endpoint:** `POST /api/payment/verify` (Next.js route, relays to `POST /api/v1/payments/verify`)
 
-**Authentication:** Required (Bearer token)
-
-**Request Headers:**
-```http
-Authorization: Bearer <access_token>
-Content-Type: application/json
-```
+**Authentication:** Required, same as 3.10.
 
 **Request Body:**
 ```typescript
 {
-  "razorpay_order_id": string,       // Required: Razorpay order ID
-  "razorpay_payment_id": string,     // Required: Razorpay payment ID
-  "razorpay_signature": string,      // Required: Payment signature for verification
-  "user_id": string,                 // Optional: User ID for payment record
-  "event_id": string,                // Optional: Event ID for payment record
-  "plan": string,                    // Optional: Plan tier for payment record
-  "amount": number                   // Optional: Amount in paise for payment record
+  "razorpayOrderId": string,         // Required
+  "razorpayPaymentId": string,       // Required
+  "razorpaySignature": string        // Required
 }
 ```
 
-**Signature Verification:**
-- Server generates HMAC SHA256 hash of `{order_id}|{payment_id}` using Razorpay secret
-- Compares with provided signature
-- Only proceeds if signatures match
+The route forwards only these three fields. The API finds the payment by order id, so the client sends no event id, plan or amount.
+
+**Signature Verification:** The API checks the Razorpay signature for the order and payment ids with its secret. Nothing is activated unless it matches.
 
 **Success Response (200 OK):**
 ```typescript
 {
-  "success": true,
-  "data": {
-    "orderId": string,               // Razorpay order ID
-    "paymentId": string,             // Razorpay payment ID
-    "verified": true                 // Signature verification status
-  },
-  "message": "Payment verified successfully"
+  "id": string,                      // Payment id
+  "userId": string | null,
+  "eventId": string | null,
+  "plan": string | null,
+  "amount": number | null,           // Rupees (not paise)
+  "status": string | null,           // "success" after verification
+  "orderId": string | null,
+  "razorpayPaymentId": string | null,
+  "addOnIds": string[] | null,
+  "createdAt": string,
+  "eventStatus": string | null       // "active" once the payment has taken effect
 }
 ```
 
 **Error Responses:**
-- `400 Bad Request`: Missing required fields, invalid signature
-- `401 Unauthorized`: Missing or invalid authentication
-- `500 Internal Server Error`: Verification error
+- `400 Bad Request`: A required field is missing (from the Next.js route) or the signature is invalid
+- `401 Unauthorized`: Not signed in
+- `403 Forbidden`: The payment belongs to another user (admins are exempt)
+- `404 Not Found`: No payment for this order id
+- `409 Conflict`: The payment was refunded
+- `502 Bad Gateway`: The Next.js route could not reach the API
+- `503 Service Unavailable`: Razorpay keys are not configured on the API
 
-**Post-Verification Actions:**
-1. Save payment record to database with status "success"
-2. Update event plan to selected tier
-3. Update event status from "pending" to "active"
-4. Set storage and upload expiration dates based on plan
-5. Return success to frontend
+**What the API does after a valid signature:** it marks the payment `success`, and for its event sets `status` to `active`, `storage_expires_at` to now plus the plan's storage days, and `upload_expires_at` to now plus the plan's upload days plus any add-on days. The call is idempotent: verifying the same payment twice changes nothing.
 
 **Frontend Flow:**
 ```typescript
-// After Razorpay payment success
-const verifyResponse = await fetch('/api/payment/verify', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    razorpay_order_id: response.razorpay_order_id,
-    razorpay_payment_id: response.razorpay_payment_id,
-    razorpay_signature: response.razorpay_signature,
-    user_id: userId,
-    event_id: eventId,
-    plan: selectedPlan,
-    amount: planPrice * 100
-  })
+const verified = await paymentsService.verify({
+  razorpayOrderId: response.razorpay_order_id,
+  razorpayPaymentId: response.razorpay_payment_id,
+  razorpaySignature: response.razorpay_signature,
 });
 
-if (verifyResponse.ok) {
-  // Update event status to active
-  await eventsService.updateEvent(eventId, { status: 'active' });
-  // Proceed to share QR step
+if (verified.eventStatus === 'active') {
+  // Continue to the share QR step.
 }
+// The UI never calls updateEvent to set status: only the API activates an event.
 ```
+
+### 3.11a Payment Webhook
+
+`POST /api/v1/payments/webhook` on the API receives Razorpay's server-to-server events. It is authenticated by the `X-Razorpay-Signature` header and `RAZORPAY_WEBHOOK_SECRET`. It handles `payment.captured` (activates the event, same as verify) and `payment.failed` (marks a pending payment `failed`) and ignores other events. This covers a host who pays but closes the tab before verify runs.
+
+Point the Razorpay dashboard's webhook at the API. The old Next.js route `/api/webhooks/payment` has been removed.
 
 ---
 
@@ -862,7 +834,7 @@ interface Event {
 
 type EventType = 'wedding' | 'birthday' | 'graduation' | 'corporate' | 'engagement' | 'other';
 type EventStatus = 'active' | 'expired' | 'archived' | 'pending';
-type PlanTier = 'basic' | 'pro';
+type PlanTier = 'basic' | 'premium';
 ```
 
 **Backend Field Mapping:**
@@ -965,40 +937,34 @@ if (!response.ok) {
    - User proceeds to plan selection
 
 4. **Select Plan** (Step 1)
-   - User chooses Basic (₹599) or Pro (₹999)
+   - User chooses Basic (₹599) or Premium (₹999), plus optional QR add-ons
    - Form updates plan field
 
 5. **Create Payment Order** (Step 1)
    ```
-   POST /api/payment/create-order
-   Body: { amount: 59900, currency: "INR", receipt: "event_{id}", notes: { plan, event_id, user_id } }
-   Response: { orderId, amount, ... }
+   POST /api/payment/create-order      (relays to POST /api/v1/payments/orders)
+   Body: { eventId, plan, addOnIds }
+   Response: { paymentId, orderId, amountPaise, currency, keyId }
    ```
+   - The API decides the amount. The client sends none.
 
 6. **Process Payment** (Razorpay Checkout)
-   - Frontend opens Razorpay modal with orderId
+   - Frontend opens the Razorpay modal with `orderId` and `keyId`
    - User completes payment
    - Razorpay returns: order_id, payment_id, signature
 
 7. **Verify Payment** (Step 1)
    ```
-   POST /api/payment/verify
-   Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature, user_id, event_id, plan, amount }
-   Response: { verified: true }
+   POST /api/payment/verify            (relays to POST /api/v1/payments/verify)
+   Body: { razorpayOrderId, razorpayPaymentId, razorpaySignature }
+   Response: { id, status: "success", eventStatus: "active", ... }
    ```
-   - Backend verifies signature
-   - Saves payment record
-   - Updates event plan
+   - The API verifies the signature, marks the payment `success` and activates the event
+   - Plan, `status: "active"` and the expiry dates are all set by the API in this one call
 
-8. **Update Event Status** (Step 1 → Step 2 transition)
-   ```
-   PUT /api/v1/events/{eventId}
-   Body: { status: "active" }
-   Response: { id, status: "active", plan: "pro", ... }
-   ```
-   - Event becomes active
-   - Storage/upload expiration dates set
-
+8. **Continue to QR step** (Step 1 -> Step 2 transition)
+   - Proceed only when `eventStatus === "active"`
+   - The UI does not call `PUT /api/v1/events/{id}` to set the status
 9. **Display QR Code** (Step 2)
    - Generate QR from shareUrl: `/e/{slug}`
    - Show WhatsApp share link
@@ -1007,8 +973,8 @@ if (!response.ok) {
 **Dependencies:**
 - Step 3 requires Step 2 validation
 - Step 5 requires event ID from Step 3
-- Step 7 requires order ID from Step 5 and payment details from Step 6
-- Step 8 requires successful verification from Step 7
+- Step 7 requires the order ID from Step 5 and the payment details from Step 6
+- Step 8 requires `eventStatus: "active"` from Step 7
 
 ---
 
@@ -1216,13 +1182,13 @@ Content-Type: application/json
 **Steps:**
 1. POST `/api/v1/events` with valid payload
 2. Verify response has `status: "pending"` and `plan: null`
-3. POST `/api/payment/create-order` with event details
-4. Verify Razorpay order created
-5. Simulate payment success
-6. POST `/api/payment/verify` with payment details
-7. Verify payment verified
-8. PUT `/api/v1/events/{id}` with `status: "active"`
-9. Verify event now has `status: "active"` and `plan: "pro"`
+3. POST `/api/payment/create-order` with `{ eventId, plan, addOnIds }`
+4. Verify the response has `orderId`, `keyId` and an `amountPaise` the API chose
+5. Simulate payment success (Razorpay test mode)
+6. POST `/api/payment/verify` with the three Razorpay fields
+7. Verify the response has `eventStatus: "active"`
+8. GET `/api/v1/events/{id}` and verify `status: "active"` and `plan: "premium"` (the client makes no status update)
+9. Repeat step 6 and verify nothing changes (verify is idempotent)
 
 **Expected Result:**
 - Event transitions from pending → active
@@ -1524,10 +1490,10 @@ ential backoff applied
   - [ ] Add token refresh logic
 
 - [ ] **Payment Integration**
-  - [ ] Implement Razorpay order creation
-  - [ ] Implement payment verification
-  - [ ] Add webhook handler
-  - [ ] Implement payment record storage
+  - [x] Implement Razorpay order creation (API: POST /api/v1/payments/orders)
+  - [x] Implement payment verification (API: POST /api/v1/payments/verify)
+  - [x] Add webhook handler (API: POST /api/v1/payments/webhook)
+  - [x] Implement payment record storage
   - [ ] Add plan upgrade logic
 
 - [ ] **Error Handling**
@@ -1722,23 +1688,21 @@ This will log:
 ## Appendix A: Plan Tiers & Limits
 
 ### Basic Plan
-- **Price:** ₹599/event
+- **Price:** ₹599/event (API plan code `basic`)
 - **Photos:** 10,000 (iPhone) / 5,000 (Pro)
 - **Videos:** 0
 - **Storage:** 50GB
 - **Retention:** 30 days
-- **QR Active:** 3 days
-- **Upload Window:** 30 days
+- **Upload Window:** 7 days (plus any QR add-on days)
 - **Features:** QR sharing, guest upload, basic gallery
 
-### Pro Plan
-- **Price:** ₹999/event
+### Premium Plan (shown as "Pro" in the UI)
+- **Price:** ₹999/event (API plan code `premium`)
 - **Photos:** 20,000 (iPhone) / 10,000 (Pro)
 - **Videos:** 0
 - **Storage:** 100GB
 - **Retention:** 90 days
-- **QR Active:** 5 days
-- **Upload Window:** 90 days
+- **Upload Window:** 14 days (plus any QR add-on days)
 - **Features:** All Basic + face search, high-res downloads
 
 ---
@@ -1786,7 +1750,7 @@ This will log:
 
 ## Appendix D: Environment Variables
 
-### Required Variables
+### Required Variables (UI)
 
 ```bash
 # API Configuration
@@ -1796,15 +1760,15 @@ NEXT_PUBLIC_API_BASE_URL=https://api.yaadein.com
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
-# Razorpay Configuration
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxxxx
-RAZORPAY_KEY_SECRET=your-secret-key
-
 # Feature Flags
 NEXT_PUBLIC_USE_MOCK_API=false
 NEXT_PUBLIC_ENABLE_FACE_SEARCH=true
 NEXT_PUBLIC_API_DEBUG=false
 ```
+
+### API-only variables
+
+Razorpay is configured on the API, not in the UI. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` in the API's environment. The UI no longer reads `NEXT_PUBLIC_RAZORPAY_KEY_ID` or `RAZORPAY_KEY_SECRET`.
 
 ---
 

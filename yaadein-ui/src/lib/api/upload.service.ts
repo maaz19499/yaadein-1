@@ -9,7 +9,6 @@ const MAX_CHUNK_RETRIES = 5;
 interface UploadFilesParams {
   eventId: string;
   files: File[];
-  faceConsent: boolean;
   guestSessionId?: string;
   onProgress: (fileIndex: number, progress: number) => void;
   onFileComplete: (fileIndex: number, media: Media) => void;
@@ -61,27 +60,15 @@ async function uploadSingleFile(
     onProgress(fileIndex, Math.round(((partIndex + 1) / totalChunks) * 100));
   }
 
-  await mediaService.confirmUpload({
-    eventId,
-    idempotencyKey: uploadMeta.idempotencyKey,
-    r2ObjectKey: uploadMeta.r2ObjectKey,
-    r2UploadId: uploadMeta.r2UploadId ?? null,
-  }, eventId, guestSessionId);
-
-  return {
-    id: uploadMeta.clientFileId,
-    eventId,
-    guestSessionId: guestSessionId ?? null,
-    url: URL.createObjectURL(file),
-    thumbnailUrl: URL.createObjectURL(file),
-    type: file.type.startsWith('video/') ? 'video' : 'photo',
-    status: 'processing',
-    sizeBytes: file.size,
-    mimeType: file.type,
-    albumIds: [],
-    r2ObjectKey: uploadMeta.r2ObjectKey,
-    createdAt: new Date().toISOString(),
-  };
+  return mediaService.confirmUpload(
+    {
+      eventId,
+      idempotencyKey: uploadMeta.idempotencyKey,
+      r2ObjectKey: uploadMeta.r2ObjectKey,
+      r2UploadId: uploadMeta.r2UploadId ?? null,
+    },
+    guestSessionId
+  );
 }
 
 function createSemaphore(limit: number) {
@@ -111,7 +98,7 @@ function createSemaphore(limit: number) {
 }
 
 export async function uploadFiles(params: UploadFilesParams): Promise<void> {
-  const { eventId, files, faceConsent, guestSessionId, onProgress, onFileComplete, onError } = params;
+  const { eventId, files, guestSessionId, onProgress, onFileComplete, onError } = params;
 
   const request: PresignedUrlRequest = {
     eventId,
@@ -124,7 +111,7 @@ export async function uploadFiles(params: UploadFilesParams): Promise<void> {
     })),
   };
 
-  const { files: uploads } = await mediaService.requestPresignedUrls(request, eventId, guestSessionId);
+  const { files: uploads } = await mediaService.requestPresignedUrls(request, guestSessionId);
   const semaphore = createSemaphore(MAX_CONCURRENT_UPLOADS);
 
   const uploadTasks = files.map((file, fileIndex) => async () => {

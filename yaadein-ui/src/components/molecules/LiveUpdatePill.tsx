@@ -12,21 +12,19 @@ export interface LiveUpdatePillProps {
 }
 
 export function LiveUpdatePill({ count, onClick, className }: LiveUpdatePillProps) {
-  const [isVisible, setIsVisible] = React.useState(true)
+  // The pill hides itself 5 seconds after the count last changed.
+  const [dismissedAtCount, setDismissedAtCount] = React.useState(0)
 
   React.useEffect(() => {
     if (count > 0) {
-      setIsVisible(true)
-      const timer = setTimeout(() => {
-        setIsVisible(false)
-      }, 5000)
+      const timer = setTimeout(() => setDismissedAtCount(count), 5000)
       return () => clearTimeout(timer)
     }
   }, [count])
 
   return (
     <AnimatePresence>
-      {isVisible && count > 0 && (
+      {count > 0 && dismissedAtCount !== count && (
         <motion.button
           type="button"
           onClick={onClick}

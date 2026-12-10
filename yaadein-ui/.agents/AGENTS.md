@@ -75,3 +75,17 @@ backend. Package manager is pnpm. Deployment is Vercel.
 - Public (client-safe): NEXT_PUBLIC_ prefix only.
 - Secret: never expose in client bundles. Use in Server Components or API routes.
 - Validate all env vars at startup via /src/env.ts (using zod).
+- Payment secrets (RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET) live only in the
+  FastAPI environment. The UI holds no Razorpay secret and sends no amount.
+
+## Payments
+- The UI sends only eventId, plan and addOnIds to /api/payment/create-order, and the
+  three Razorpay fields to /api/payment/verify. Both routes only relay to the API
+  (see /src/lib/payment/forward.ts).
+- The API prices the order, checks the signature and activates the event. The UI
+  must never set an event's status to active itself.
+- Treat payment as done only when the verify response has eventStatus === "active".
+
+## Testing
+- Vitest. Run with pnpm test. Tests sit next to the code as [name].test.ts.
+- Cover services, mappers and API routes. Mock fetch, never the network.

@@ -14,6 +14,7 @@ export interface ConsentBannerProps {
 }
 
 export function ConsentBanner({ onConsent, eventName, className }: ConsentBannerProps) {
+  const checkboxId = React.useId()
   return (
     <div
       className={cn(
@@ -26,7 +27,7 @@ export function ConsentBanner({ onConsent, eventName, className }: ConsentBanner
       </p>
       <div className="flex items-center gap-2">
         <CheckboxPrimitive.Root
-          id="consent-checkbox"
+          id={checkboxId}
           onCheckedChange={(checked) => onConsent(checked === true)}
           className="peer h-5 w-5 shrink-0 rounded-sm border border-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-brand-primary data-[state=checked]:text-white flex items-center justify-center bg-white"
         >
@@ -35,7 +36,7 @@ export function ConsentBanner({ onConsent, eventName, className }: ConsentBanner
           </CheckboxPrimitive.Indicator>
         </CheckboxPrimitive.Root>
         <label
-          htmlFor="consent-checkbox"
+          htmlFor={checkboxId}
           className="font-medium font-body text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer flex-1"
         >
           I consent to face search for this event
@@ -44,9 +45,9 @@ export function ConsentBanner({ onConsent, eventName, className }: ConsentBanner
         <TooltipPrimitive.Provider>
           <TooltipPrimitive.Root>
             <TooltipPrimitive.Trigger asChild>
-              <button type="button" className="text-text-muted hover:text-text-primary transition-colors focus-visible:outline-none">
-                <Info className="h-4 w-4" />
-                <span className="sr-only">More info</span>
+              <button type="button" className="rounded-sm text-text-muted hover:text-text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary">
+                <Info className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">More info about face search consent</span>
               </button>
             </TooltipPrimitive.Trigger>
             <TooltipPrimitive.Portal>

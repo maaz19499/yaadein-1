@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 import type { Media } from "@/types/api/media.types";
 
 export interface SlideshowViewerProps {
@@ -23,19 +24,19 @@ export function SlideshowViewer({ media, onClose }: SlideshowViewerProps) {
     return () => clearInterval(interval);
   }, [readyPhotos.length]);
 
-  React.useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
   if (readyPhotos.length === 0) return null;
   const current = readyPhotos[index];
 
+  // Radix Dialog gives the slideshow a focus trap, Escape to close and focus
+  // return to the button that opened it.
   return (
-    <div className="fixed inset-0 z-[100] bg-black">
+    <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed inset-0 z-[100] bg-black focus:outline-none"
+        >
+      <Dialog.Title className="sr-only">Slideshow</Dialog.Title>
       <AnimatePresence mode="wait">
         <motion.div
           key={current.id}
@@ -47,7 +48,7 @@ export function SlideshowViewer({ media, onClose }: SlideshowViewerProps) {
         >
           <Image
             src={current.url}
-            alt="Slideshow"
+            alt={`Photo ${index + 1} of ${readyPhotos.length}`}
             fill
             className="object-cover"
             unoptimized
@@ -56,14 +57,15 @@ export function SlideshowViewer({ media, onClose }: SlideshowViewerProps) {
         </motion.div>
       </AnimatePresence>
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-      <button
-        onClick={onClose}
-        className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/70 transition-colors cursor-pointer"
+      <Dialog.Close
+        className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/40 text-white hover:bg-black/70 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         aria-label="Close slideshow"
       >
-        <X className="h-5 w-5" />
-      </button>
-    </div>
+        <X className="h-5 w-5" aria-hidden="true" />
+      </Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 export default SlideshowViewer;

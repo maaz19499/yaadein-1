@@ -5,6 +5,9 @@ import Image from "next/image";
 import { toast } from "sonner";
 import type { Event } from "@/types/api/events.types";
 import { eventsService } from "@/lib/api/events.service";
+import { ApiError } from "@/lib/api/client";
+import { saveGuestAuth } from "@/lib/storage";
+import { ConsentBanner } from "@/components/molecules/ConsentBanner";
 import { Button } from "@/components/atoms/Button";
 import { Input } from "@/components/atoms/Input";
 
@@ -13,10 +16,10 @@ interface GuestAuthGateProps {
   onAuthenticated: () => void;
 }
 
-const STORAGE_KEY_PREFIX = "yaadein_guest_auth_";
-
 export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
   const [guestName, setGuestName] = React.useState("");
+  const [pin, setPin] = React.useState("");
+  const [faceConsent, setFaceConsent] = React.useState(false);
   const [isAuthenticating, setIsAuthenticating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -28,26 +31,31 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
       return;
     }
 
+    if (event.hasPin && !/^\d{4}$/.test(pin)) {
+      setError("Enter the 4-digit PIN shared by the host");
+      return;
+    }
+
     setIsAuthenticating(true);
     setError(null);
 
     try {
       const guestSessionId = crypto.randomUUID();
       const response = await eventsService.authenticateGuest(event.id, {
-        guest_session_id: guestSessionId,
+        guestSessionId,
         name: guestName.trim(),
-        face_search_consent: false,
+        faceSearchConsent: event.enableFaceSearch && faceConsent,
+        ...(event.hasPin ? { pin } : {}),
       });
       
-      if (response.guest?.guest_session_id) {
-        const authData = {
+      if (response.guest?.guestSessionId) {
+        saveGuestAuth({
           eventId: event.id,
           guestName: guestName.trim(),
-          guestSessionId: response.guest.guest_session_id,
+          guestSessionId: response.guest.guestSessionId,
           authenticatedAt: new Date().toISOString(),
-        };
-        localStorage.setItem(`${STORAGE_KEY_PREFIX}${event.id}`, JSON.stringify(authData));
-        
+        });
+
         toast.success(`Welcome, ${guestName}!`);
         onAuthenticated();
       } else {
@@ -55,9 +63,13 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
         toast.error("Authentication failed");
       }
     } catch (err) {
-      console.error("Authentication error:", err);
-      setError("An error occurred. Please try again.");
-      toast.error("Authentication error");
+      if (err instanceof ApiError && err.status === 403) {
+        setError("That PIN is incorrect. Please check it and try again.");
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError("Too many attempts. Please wait a few minutes and try again.");
+      } else {
+        setError("Something went wrong. Please try again.");
+      }
     } finally {
       setIsAuthenticating(false);
     }
@@ -99,7 +111,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               Welcome to {event.name}
             </h2>
             <p className="text-sm text-text-secondary">
-              Please enter your name to continue
+              {event.hasPin ? "Enter your name and the event PIN to continue" : "Please enter your name to continue"}
             </p>
           </div>
 
@@ -124,9 +136,38 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               />
             </div>
 
+            {event.hasPin && (
+              <div className="flex flex-col gap-2">
+                <label htmlFor="guestPin" className="text-sm font-medium text-text-primary">
+                  Event PIN
+                </label>
+                <Input
+                  id="guestPin"
+                  type="password"
+                  inputMode="numeric"
+                  pattern="\d{4}"
+                  maxLength={4}
+                  placeholder="4-digit PIN"
+                  value={pin}
+                  onChange={(e) => {
+                    setPin(e.target.value.replace(/\D/g, ""));
+                    setError(null);
+                  }}
+                  disabled={isAuthenticating}
+                  className="w-full"
+                  autoComplete="one-time-code"
+                  aria-describedby={error ? "guest-auth-error" : undefined}
+                  aria-invalid={error ? true : undefined}
+                />
+              </div>
+            )}
+
+            {event.enableFaceSearch && (
+              <ConsentBanner eventName={event.name} onConsent={setFaceConsent} />
+            )}
             {/* Error Message */}
             {error && (
-              <div className="bg-error/10 border border-error/20 rounded-lg p-3">
+              <div id="guest-auth-error" role="alert" className="bg-error/10 border border-error/20 rounded-lg p-3">
                 <p className="text-sm text-error font-medium">{error}</p>
               </div>
             )}
@@ -136,7 +177,7 @@ export function GuestAuthGate({ event, onAuthenticated }: GuestAuthGateProps) {
               type="submit"
               variant="primary"
               fullWidth
-              disabled={isAuthenticating || !guestName.trim()}
+              disabled={isAuthenticating || !guestName.trim() || (event.hasPin && pin.length !== 4)}
               isLoading={isAuthenticating}
               className="mt-2"
             >

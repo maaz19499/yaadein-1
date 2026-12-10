@@ -3,6 +3,7 @@
 import * as React from "react"
 import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/atoms/Button"
+import { logger } from "@/lib/logger"
 
 export interface ErrorBoundaryProps {
   children: React.ReactNode
@@ -25,11 +26,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
-    // In production use a logger service, never console.log
-    if (process.env.NODE_ENV === "development") {
-      // eslint-disable-next-line no-console
-      console.error("[ErrorBoundary]", error, info)
-    }
+    logger.error("[ErrorBoundary]", error, info)
   }
 
   handleRetry = () => {

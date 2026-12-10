@@ -100,7 +100,7 @@ export function FeatureSection({ className }: FeatureSectionProps) {
     <div key="whatsapp" className="flex flex-col gap-2 w-full">
       <div className="flex flex-col gap-2">
         <div className="self-end max-w-[75%] rounded-t-xl rounded-bl-xl bg-[#25D366]/20 border border-[#25D366]/30 p-3">
-          <p className="font-body text-sm text-text-primary">📸 Check out your photos from Priya's wedding!</p>
+          <p className="font-body text-sm text-text-primary">📸 Check out your photos from Priya&apos;s wedding!</p>
           <div className="mt-2 h-24 w-full rounded-md overflow-hidden relative">
             <img
               src="https://images.unsplash.com/photo-1519741497674-611481863552?w=400&h=200&fit=crop"

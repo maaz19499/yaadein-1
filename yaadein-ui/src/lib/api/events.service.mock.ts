@@ -1,4 +1,7 @@
-import type { Event, GuestCreatePayload, GuestRegistrationResponse, LegacyCreateEventPayload } from '@/types/api/events.types';
+import type { Event, GuestCreatePayload, GuestRegistrationResponse, LegacyCreateEventPayload, UpdateEventPayload } from '@/types/api/events.types';
+import { logger } from '@/lib/logger';
+
+
 
 // Helper to get base URL (server-safe)
 const getBaseUrl = () => {
@@ -40,15 +43,15 @@ function generateMockEvent(payload: LegacyCreateEventPayload): Event {
 
 export const mockEventsService = {
   createEvent: async (payload: LegacyCreateEventPayload): Promise<Event> => {
-    console.log('🔧 MOCK: Creating event with payload:', payload);
+    logger.debug('🔧 MOCK: Creating event with payload:', payload);
     await delay(800);
     const event = generateMockEvent(payload);
-    console.log('✅ MOCK: Event created:', event);
+    logger.debug('✅ MOCK: Event created:', event);
     return event;
   },
   
   getEvent: async (idOrSlug: string): Promise<Event> => {
-    console.log('🔧 MOCK: Fetching event:', idOrSlug);
+    logger.debug('🔧 MOCK: Fetching event:', idOrSlug);
     await delay(500);
     
     // Return pending event with PAST date for evt_003 (for testing past date validation)
@@ -70,7 +73,7 @@ export const mockEventsService = {
         enableFaceSearch: false,
         shareUrl: `${getBaseUrl()}/e/pending-event-2024`,
       };
-      console.log('✅ MOCK: Pending event with past date fetched:', pendingEvent);
+      logger.debug('✅ MOCK: Pending event with past date fetched:', pendingEvent);
       return pendingEvent;
     }
     
@@ -96,7 +99,7 @@ export const mockEventsService = {
         enableFaceSearch: false,
         shareUrl: `${getBaseUrl()}/e/future-pending-event-2024`,
       };
-      console.log('✅ MOCK: Pending event with future date fetched:', pendingEvent);
+      logger.debug('✅ MOCK: Pending event with future date fetched:', pendingEvent);
       return pendingEvent;
     }
     
@@ -119,12 +122,12 @@ export const mockEventsService = {
       shareUrl: `${getBaseUrl()}/e/${idOrSlug}`,
     };
     
-    console.log('✅ MOCK: Event fetched:', mockEvent);
+    logger.debug('✅ MOCK: Event fetched:', mockEvent);
     return mockEvent;
   },
   
   listEvents: async (): Promise<Event[]> => {
-    console.log('🔧 MOCK: Listing events');
+    logger.debug('🔧 MOCK: Listing events');
     await delay(600);
     
     const mockEvents: Event[] = [
@@ -181,12 +184,12 @@ export const mockEventsService = {
       },
     ];
     
-    console.log('✅ MOCK: Events listed:', mockEvents.length, mockEvents);
+    logger.debug('✅ MOCK: Events listed:', mockEvents.length, mockEvents);
     return mockEvents;
   },
   
-  updateEvent: async (eventId: string, payload: Partial<Event>): Promise<Event> => {
-    console.log('🔧 MOCK: Updating event:', eventId, 'with payload:', payload);
+  updateEvent: async (eventId: string, payload: UpdateEventPayload): Promise<Event> => {
+    logger.debug('🔧 MOCK: Updating event:', eventId, 'with payload:', payload);
     await delay(500);
     
     // Simulate updating the event
@@ -197,23 +200,23 @@ export const mockEventsService = {
       type: payload.type || 'wedding',
       date: payload.date || new Date().toISOString(),
       city: payload.city || 'Mumbai',
-      status: payload.status || 'active',
-      plan: payload.plan || 'premium',
-      photoCount: payload.photoCount || 0,
-      videoCount: payload.videoCount || 0,
-      guestCount: payload.guestCount || 0,
-      expiresAt: payload.expiresAt || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-      createdAt: payload.createdAt || new Date().toISOString(),
+      status: 'pending',
+      plan: 'premium',
+      photoCount: 0,
+      videoCount: 0,
+      guestCount: 0,
+      expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      createdAt: new Date().toISOString(),
       enableFaceSearch: payload.enableFaceSearch || false,
       shareUrl: `${getBaseUrl()}/e/${eventId}`,
     };
     
-    console.log('✅ MOCK: Event updated:', updatedEvent);
+    logger.debug('✅ MOCK: Event updated:', updatedEvent);
     return updatedEvent;
   },
   
   getEventQR: async (eventId: string): Promise<{ qrUrl: string; shareUrl: string; whatsappUrl: string }> => {
-    console.log('🔧 MOCK: Generating QR for event:', eventId);
+    logger.debug('🔧 MOCK: Generating QR for event:', eventId);
     await delay(400);
     
     const shareUrl = `${getBaseUrl()}/e/${eventId}`;
@@ -223,20 +226,20 @@ export const mockEventsService = {
       whatsappUrl: `https://wa.me/?text=${encodeURIComponent(`Check out my event: ${shareUrl}`)}`,
     };
     
-    console.log('✅ MOCK: QR generated');
+    logger.debug('✅ MOCK: QR generated');
     return mockQR;
   },
   
   authenticateGuest: async (eventId: string, payload: GuestCreatePayload): Promise<GuestRegistrationResponse> => {
-    console.log('🔧 MOCK: Authenticating guest for event:', eventId, 'with payload:', payload);
+    logger.debug('🔧 MOCK: Authenticating guest for event:', eventId, 'with payload:', payload);
     await delay(600);
 
     return {
       status: 'success',
       guest: {
-        guest_session_id: payload.guest_session_id,
+        guestSessionId: payload.guestSessionId,
         name: payload.name,
-        face_search_consent: payload.face_search_consent,
+        faceSearchConsent: payload.faceSearchConsent,
       },
     };
   },

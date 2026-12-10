@@ -2,8 +2,9 @@ import { api, type RequestOptions } from './client';
 import { mockEventsService } from './events.service.mock';
 import type {
   Event,
-  EventPublic,
   EventQrData,
+  EventStatus,
+  EventType,
   GuestCreatePayload,
   GuestRegistrationResponse,
   LegacyCreateEventPayload,
@@ -12,198 +13,104 @@ import type {
 
 const USE_MOCK_API = process.env.NEXT_PUBLIC_USE_MOCK_API === 'true';
 
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function mapEventResponse(event: {
+/** Event as the API returns it (camelCase). Public responses omit the host-only fields. */
+export interface EventApiResponse {
   id: string;
   slug: string;
-  plan: string | null;
-  face_search_enabled: boolean;
-  created_at: string;
-  host_id?: string | null;
-  storage_expires_at?: string | null;
-  upload_expires_at?: string | null;
-  face_clustered?: boolean;
-  is_wedding?: boolean;
-}): Event {
+  name?: string | null;
+  type?: string | null;
+  date?: string | null;
+  city?: string | null;
+  coverPhotoUrl?: string | null;
+  status?: string | null;
+  plan?: string | null;
+  photoCount?: number;
+  videoCount?: number;
+  guestCount?: number;
+  hostId?: string | null;
+  storageExpiresAt?: string | null;
+  uploadExpiresAt?: string | null;
+  expiresAt?: string | null;
+  faceClustered?: boolean;
+  faceSearchEnabled?: boolean;
+  isWedding?: boolean;
+  shareUrl?: string | null;
+  guestPin?: string | null;
+  hasPin?: boolean;
+  createdAt?: string;
+}
+
+export function mapEventResponse(event: EventApiResponse): Event {
+  const createdAt = event.createdAt ?? new Date().toISOString();
+
   return {
     id: event.id,
     slug: event.slug,
-    name: event.slug,
-    date: event.created_at,
-    city: '',
-    status: 'active',
-    plan: event.plan,
-    photoCount: 0,
-    videoCount: 0,
-    guestCount: 0,
-    expiresAt: event.storage_expires_at ?? event.upload_expires_at ?? event.created_at,
-    createdAt: event.created_at,
-    enableFaceSearch: event.face_search_enabled,
-    shareUrl: `/e/${event.slug}`,
-    hostId: event.host_id ?? null,
-    storageExpiresAt: event.storage_expires_at ?? null,
-    uploadExpiresAt: event.upload_expires_at ?? null,
-    faceClustered: event.face_clustered ?? false,
-    isWedding: event.is_wedding ?? false,
-  };
-}
-
-function mapPublicEventResponse(event: {
-  id: string;
-  slug: string;
-  plan: string | null;
-  face_search_enabled: boolean;
-  is_wedding: boolean;
-}): Event {
-  return {
-    id: event.id,
-    slug: event.slug,
-    name: event.slug,
-    date: new Date().toISOString(),
-    city: '',
-    status: 'active',
-    plan: event.plan,
-    photoCount: 0,
-    videoCount: 0,
-    guestCount: 0,
-    expiresAt: new Date().toISOString(),
-    createdAt: new Date().toISOString(),
-    enableFaceSearch: event.face_search_enabled,
-    shareUrl: `/e/${event.slug}`,
-    isWedding: event.is_wedding,
+    name: event.name ?? event.slug,
+    type: (event.type ?? undefined) as EventType | undefined,
+    date: event.date ?? createdAt,
+    city: event.city ?? '',
+    coverPhotoUrl: event.coverPhotoUrl ?? undefined,
+    status: (event.status ?? 'active') as EventStatus,
+    plan: event.plan ?? null,
+    photoCount: event.photoCount ?? 0,
+    videoCount: event.videoCount ?? 0,
+    guestCount: event.guestCount ?? 0,
+    expiresAt: event.expiresAt ?? event.storageExpiresAt ?? event.uploadExpiresAt ?? createdAt,
+    createdAt,
+    enableFaceSearch: event.faceSearchEnabled ?? false,
+    shareUrl: event.shareUrl ?? `/e/${event.slug}`,
+    guestPin: event.guestPin ?? undefined,
+    hasPin: event.hasPin ?? false,
+    hostId: event.hostId ?? null,
+    storageExpiresAt: event.storageExpiresAt ?? null,
+    uploadExpiresAt: event.uploadExpiresAt ?? null,
+    faceClustered: event.faceClustered ?? false,
+    isWedding: event.isWedding ?? false,
   };
 }
 
 const realEventsService = {
   async createEvent(payload: LegacyCreateEventPayload, options?: RequestOptions): Promise<Event> {
-    const response = await api.post<{
-      id: string;
-      slug: string;
-      plan: string | null;
-      face_search_enabled: boolean;
-      created_at: string;
-      host_id?: string | null;
-      storage_expires_at?: string | null;
-      upload_expires_at?: string | null;
-      face_clustered?: boolean;
-      is_wedding?: boolean;
-    }>(
+    const response = await api.post<EventApiResponse>(
       '/api/v1/events',
       {
         name: payload.name,
         type: payload.type,
         date: payload.date,
         city: payload.city,
+        coverPhotoUrl: payload.coverPhotoUrl,
         plan: payload.plan,
-        guestPin: payload.guestPin,
-        face_search_enabled: payload.enableFaceSearch ?? false,
-        is_wedding: payload.type === 'wedding',
+        guestPin: payload.guestPin || undefined,
+        enableFaceSearch: payload.enableFaceSearch ?? false,
+        isWedding: payload.type === 'wedding',
       },
       options
     );
 
-    return {
-      ...mapEventResponse(response),
-      name: payload.name,
-      type: payload.type,
-      date: payload.date,
-      city: payload.city,
-      coverPhotoUrl: payload.coverPhotoUrl,
-      guestPin: payload.guestPin,
-    };
+    return mapEventResponse(response);
   },
 
+  /**
+   * Accepts a UUID or a slug. Sends the user's token when there is one, so the host also
+   * gets `guestPin`; guests get the public view.
+   */
   async getEvent(idOrSlug: string, options?: RequestOptions): Promise<Event> {
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idOrSlug);
-
-    if (isUuid) {
-      const events = await api.get<Array<{
-        id: string;
-        slug: string;
-        plan: string | null;
-        face_search_enabled: boolean;
-        created_at: string;
-        host_id?: string | null;
-        storage_expires_at?: string | null;
-        upload_expires_at?: string | null;
-        face_clustered?: boolean;
-        is_wedding?: boolean;
-      }>>('/api/v1/events', options);
-
-      const matchedEvent = events.find((event) => event.id === idOrSlug);
-      if (matchedEvent) {
-        return mapEventResponse(matchedEvent);
-      }
-    }
-
-    const response = await api.get<EventPublic | {
-      id: string;
-      slug: string;
-      plan: string | null;
-      face_search_enabled: boolean;
-      is_wedding: boolean;
-    }>(`/api/v1/events/slug/${idOrSlug}`, {
-      ...options,
-      skipAuth: true,
-    });
-
-    return mapPublicEventResponse(response as {
-      id: string;
-      slug: string;
-      plan: string | null;
-      face_search_enabled: boolean;
-      is_wedding: boolean;
-    });
+    const response = await api.get<EventApiResponse>(
+      `/api/v1/events/${encodeURIComponent(idOrSlug)}`,
+      { redirectOnUnauthorized: false, ...options }
+    );
+    return mapEventResponse(response);
   },
 
   async listEvents(options?: RequestOptions): Promise<Event[]> {
-    const response = await api.get<Array<{
-      id: string;
-      slug: string;
-      plan: string | null;
-      face_search_enabled: boolean;
-      created_at: string;
-      host_id?: string | null;
-      storage_expires_at?: string | null;
-      upload_expires_at?: string | null;
-      face_clustered?: boolean;
-      is_wedding?: boolean;
-    }>>('/api/v1/events', options);
-
+    const response = await api.get<EventApiResponse[]>('/api/v1/events', options);
     return response.map(mapEventResponse);
   },
 
-  async updateEvent(eventId: string, payload: Partial<Event>, options?: RequestOptions): Promise<Event> {
-    const updatePayload: UpdateEventPayload = {
-      slug: eventId ?? null,
-      face_search_enabled: payload.enableFaceSearch ?? null,
-      is_wedding: payload.type ? payload.type === 'wedding' : payload.isWedding ?? null,
-    };
-
-    const response = await api.put<{
-      id: string;
-      slug: string;
-      plan: string | null;
-      face_search_enabled: boolean;
-      created_at: string;
-      host_id?: string | null;
-      storage_expires_at?: string | null;
-      upload_expires_at?: string | null;
-      face_clustered?: boolean;
-      is_wedding?: boolean;
-    }>(`/api/v1/events/${eventId}`, updatePayload, options);
-
-    return {
-      ...mapEventResponse(response),
-      ...payload,
-    };
+  async updateEvent(eventId: string, payload: UpdateEventPayload, options?: RequestOptions): Promise<Event> {
+    const response = await api.patch<EventApiResponse>(`/api/v1/events/${eventId}`, payload, options);
+    return mapEventResponse(response);
   },
 
   async getEventQR(eventId: string, options?: RequestOptions): Promise<EventQrData> {
@@ -219,6 +126,7 @@ const realEventsService = {
     };
   },
 
+  /** Registers the guest. The server checks the PIN here (403 wrong, 429 throttled). */
   authenticateGuest: async (
     eventId: string,
     payload: GuestCreatePayload,
@@ -233,7 +141,3 @@ const realEventsService = {
 type EventsService = typeof realEventsService & typeof mockEventsService;
 
 export const eventsService: EventsService = USE_MOCK_API ? mockEventsService : realEventsService;
-
-if (typeof window !== 'undefined') {
-  console.log(`🔧 Events Service: Using ${USE_MOCK_API ? 'MOCK' : 'REAL'} API`);
-}

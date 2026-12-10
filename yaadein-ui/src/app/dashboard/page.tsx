@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Camera, Plus } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { eventsService } from "@/lib/api/events.service";
+import { logger } from "@/lib/logger";
 import { EventListCard } from "@/components/molecules/EventListCard";
 import { Button } from "@/components/atoms/Button";
 import { EventListSkeleton } from "@/components/atoms/Skeleton";
@@ -17,16 +18,14 @@ export const metadata = {
 async function EventGrid({ token }: { token: string | undefined }) {
   let events: Event[] = [];
   try {
-
     events = await eventsService.listEvents({
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       next: { revalidate: 0 },
     });
-    console.log(events)
-  } catch {
+  } catch (error) {
+    logger.error("Failed to list events:", error);
     events = [];
   }
-  
 
   if (events.length === 0) {
     return (

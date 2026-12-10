@@ -9,6 +9,8 @@ import * as SeparatorPrimitive from "@radix-ui/react-separator"
 import { cn } from "@/lib/utils"
 
 export interface AddOn {
+  /** Identifier the API prices by (must match the server's add-on catalogue). */
+  code: string
   description: string
   price: number
 }
@@ -21,7 +23,6 @@ export interface PlanData {
   videos: string
   retentionDays: string
   features: string[]
-  infraCost: string | number
   isRecommended?: boolean
   color: string
   storageGB?: number
@@ -35,11 +36,10 @@ export interface PlanCardProps {
   plan: PlanData
   isSelected?: boolean
   onSelect?: () => void
-  showInfraCost?: boolean
   className?: string
 }
 
-export function PlanCard({ plan, isSelected, onSelect, showInfraCost, className }: PlanCardProps) {
+export function PlanCard({ plan, isSelected, onSelect, className }: PlanCardProps) {
   return (
     <Card
       variant={isSelected ? "interactive" : "elevated"}
@@ -125,12 +125,6 @@ export function PlanCard({ plan, isSelected, onSelect, showInfraCost, className 
               ))}
             </div>
           </>
-        )}
-
-        {showInfraCost && (
-          <p className="text-xs text-text-muted text-center mt-auto">
-            Infra cost ~₹{typeof plan.infraCost === 'number' ? plan.infraCost.toLocaleString('en-IN') : plan.infraCost}
-          </p>
         )}
 
         <Button

@@ -83,8 +83,10 @@ async function fetchApi<T>(path: string, options: RequestOptions = {}): Promise<
       } catch (e) {
         errorData = await response.text();
       }
+      // FastAPI reports errors as { detail: string } (or a list for validation errors).
+      const detail = typeof errorData?.detail === 'string' ? errorData.detail : undefined;
       throw new ApiError(
-        errorData?.message || response.statusText || 'API request failed',
+        detail || errorData?.message || response.statusText || 'API request failed',
         response.status,
         errorData
       );

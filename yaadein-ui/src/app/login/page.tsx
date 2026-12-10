@@ -28,7 +28,7 @@ export default function LoginPage() {
   const supabase = createClient();
 
   const { control, handleSubmit } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema as any),
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",

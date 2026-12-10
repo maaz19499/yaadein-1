@@ -5,24 +5,23 @@ import { WifiOff } from "lucide-react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useReducedMotion } from "framer-motion"
 
+function subscribe(onChange: () => void) {
+  window.addEventListener("offline", onChange)
+  window.addEventListener("online", onChange)
+  return () => {
+    window.removeEventListener("offline", onChange)
+    window.removeEventListener("online", onChange)
+  }
+}
+
 export function OfflineBanner() {
-  const [isOffline, setIsOffline] = React.useState(false)
+  // The server has no connection state, so it renders as online.
+  const isOffline = React.useSyncExternalStore(
+    subscribe,
+    () => !navigator.onLine,
+    () => false
+  )
   const prefersReducedMotion = useReducedMotion()
-
-  React.useEffect(() => {
-    const handleOffline = () => setIsOffline(true)
-    const handleOnline = () => setIsOffline(false)
-
-    // Check initial state
-    setIsOffline(!navigator.onLine)
-
-    window.addEventListener("offline", handleOffline)
-    window.addEventListener("online", handleOnline)
-    return () => {
-      window.removeEventListener("offline", handleOffline)
-      window.removeEventListener("online", handleOnline)
-    }
-  }, [])
 
   const duration = prefersReducedMotion ? 0 : 0.25
 

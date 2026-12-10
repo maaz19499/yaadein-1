@@ -36,7 +36,7 @@ export function TestimonialCard({
           ))}
         </div>
         <p className="font-display italic text-base text-text-primary leading-relaxed">
-          "{quote}"
+          &ldquo;{quote}&rdquo;
         </p>
         <div className="flex items-center gap-3 mt-2">
           <Avatar size="md" alt={name} />

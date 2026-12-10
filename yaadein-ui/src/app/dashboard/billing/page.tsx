@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/atoms/Badge";
 import { BillingTableSkeleton } from "@/components/atoms/Skeleton";
 import { ErrorBoundary } from "@/components/atoms/ErrorBoundary";
-import type { PaymentRecord } from "@/lib/api/payment.service";
 
 export const metadata = {
   title: "Billing | Yaadein",
@@ -19,13 +18,13 @@ const PLAN_LABELS: Record<string, string> = {
   pro: "Pro",
 };
 
-function formatAmount(amountPaise: number) {
-  // Razorpay amounts are in paise (1 INR = 100 paise)
+function formatAmount(amountRupees: number | string | null) {
+  // payments.amount stores rupees (the API converts from Razorpay's paise).
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
-  }).format(amountPaise / 100);
+  }).format(Number(amountRupees ?? 0));
 }
 
 function formatDate(dateStr: string) {
@@ -43,7 +42,6 @@ async function BillingTable({ userId }: { userId: string }) {
     .from("payments")
     .select(`
       id,
-      payment_id,
       order_id,
       amount,
       status,

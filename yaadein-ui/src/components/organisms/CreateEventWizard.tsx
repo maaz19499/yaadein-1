@@ -9,8 +9,8 @@ import { toast } from "sonner";
 import { StepIndicator } from "@/components/molecules/StepIndicator";
 import { Button } from "@/components/atoms/Button";
 import { eventsService } from "@/lib/api/events.service";
+import { logger } from "@/lib/logger";
 import { createEventSchema, type CreateEventFormData } from "@/lib/schemas/createEvent.schema";
-import { createClient } from "@/lib/supabase/client";
 
 // Import steps
 import { Step0EventDetails } from "./create-event/Step0EventDetails";
@@ -27,11 +27,10 @@ export function CreateEventWizard() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [createdEventId, setCreatedEventId] = React.useState<string | null>(null);
   const [paymentCompleted, setPaymentCompleted] = React.useState(false);
-  const [userId, setUserId] = React.useState<string | null>(null);
   const [isLoadingEvent, setIsLoadingEvent] = React.useState(false);
 
   const methods = useForm<CreateEventFormData>({
-    resolver: zodResolver(createEventSchema as any),
+    resolver: zodResolver(createEventSchema),
     defaultValues: {
       name: "",
       city: "",
@@ -44,20 +43,8 @@ export function CreateEventWizard() {
     mode: "onChange",
   });
 
-  const { handleSubmit, trigger, watch } = methods;
+  const { trigger, watch } = methods;
   const selectedPlan = watch("plan");
-
-  // Get current user on mount
-  React.useEffect(() => {
-    const getUser = async () => {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (user) {
-        setUserId(user.id);
-      }
-    };
-    getUser();
-  }, []);
 
   // Load existing event if eventId is in URL
   React.useEffect(() => {
@@ -66,15 +53,10 @@ export function CreateEventWizard() {
       
       setIsLoadingEvent(true);
       try {
-        console.log('🔍 Loading event from URL:', eventIdFromUrl);
         const event = await eventsService.getEvent(eventIdFromUrl);
-        
-        console.log('📦 Event loaded:', event);
-        
+
         // Only pre-fill if event status is "pending"
         if (event.status === 'pending') {
-          console.log('✅ Event status is pending, pre-filling form');
-          
           // Check if event date is in the past
           const eventDate = new Date(event.date);
           const today = new Date();
@@ -88,7 +70,7 @@ export function CreateEventWizard() {
             type: event.type,
             date: event.date,
             city: event.city,
-            plan: event.plan === 'pro' ? 'pro' : 'basic',
+            plan: event.plan === 'premium' || event.plan === 'pro' ? 'premium' : 'basic',
             galleryTitle: event.name + " Gallery", // Auto-generate from event name
             colorTheme: methods.getValues('colorTheme') || "ivory",
             enableFaceSearch: event.enableFaceSearch || false,
@@ -102,18 +84,17 @@ export function CreateEventWizard() {
             // Keep user on Step 0 if date is in the past
             setCurrentStep(0);
             toast.error('Event date is in the past. Please update the date to continue.');
-            console.log('⚠️ Event date is in the past, staying on Step 0');
           } else {
             // Navigate to Step 1 if date is valid
             setCurrentStep(1);
             toast.success('Event loaded! Please complete payment to continue.');
           }
         } else {
-          console.log('⚠️ Event status is not pending:', event.status);
+          logger.debug("Event is not pending:", event.status);
           toast.info(`Event is already ${event.status}. Starting fresh.`);
         }
       } catch (error) {
-        console.error('❌ Failed to load event:', error);
+        logger.error('Failed to load event:', error);
         toast.error('Failed to load event. Starting fresh.');
       } finally {
         setIsLoadingEvent(false);
@@ -134,7 +115,6 @@ export function CreateEventWizard() {
           await createEventBeforePayment();
         } else {
           // Event already exists, just move to next step
-          console.log('✅ Event already exists, skipping creation');
           setCurrentStep(1);
         }
         return;
@@ -172,7 +152,7 @@ export function CreateEventWizard() {
       toast.success("Event created! Please complete payment to continue.");
       setCurrentStep(1); // Move to plan selection
     } catch (error) {
-      console.error(error);
+      logger.error(error);
       toast.error(error instanceof Error ? error.message : "Failed to create event");
       throw error;
     } finally {
@@ -180,41 +160,13 @@ export function CreateEventWizard() {
     }
   };
 
-  const handlePaymentSuccess = async ({
-  razorpay_payment_id,
-  razorpay_order_id,
-  razorpay_signature,
-}: {
-  razorpay_payment_id: string;
-  razorpay_order_id: string;
-  razorpay_signature: string;
-}) => {
-    try {
-      // Update event status to active after successful payment
-      if (createdEventId) {
-        console.log('💳 Payment successful, updating event status to active');
-        await eventsService.updateEvent(createdEventId, {razorpay_order_id,razorpay_payment_id,razorpay_signature, status: 'active' });
-        console.log('✅ Event status updated to active');
-      }
-      
-      setPaymentCompleted(true);
-      toast.success("Payment successful! You can now continue.");
-    } catch (error) {
-      console.error('❌ Failed to update event status:', error);
-      // Still mark payment as completed even if status update fails
-      setPaymentCompleted(true);
-      toast.success("Payment successful! You can now continue.");
-    }
+  // Called only after the API has verified the payment and activated the event.
+  const handlePaymentSuccess = () => {
+    setPaymentCompleted(true);
+    toast.success("Payment successful! You can now continue.");
   };
-
   const handleBack = () => {
     setCurrentStep((prev) => Math.max(0, prev - 1));
-  };
-
-  const onSubmit = async (data: CreateEventFormData) => {
-    // This function is no longer needed as we handle everything in createEventBeforePayment
-    // and payment success, but keeping it for form compatibility
-    console.log('Form submitted:', data);
   };
 
   // Show loading state while fetching event from URL
@@ -242,10 +194,9 @@ export function CreateEventWizard() {
       <div className="bg-surface-primary rounded-xl border border-border shadow-card p-6 md:p-8">
         <FormProvider {...methods}>
           {currentStep === 0 && <Step0EventDetails />}
-          {currentStep === 1 && createdEventId && userId && (
+          {currentStep === 1 && createdEventId && (
             <Step1ChoosePlan
               eventId={createdEventId}
-              userId={userId}
               selectedPlan={selectedPlan}
               onPaymentSuccess={handlePaymentSuccess}
               paymentCompleted={paymentCompleted}

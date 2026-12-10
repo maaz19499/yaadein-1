@@ -8,8 +8,8 @@ import { queryKeys } from "@/lib/queryKeys";
 import { QRCodeFrame } from "@/components/atoms/QRCodeFrame";
 import { Button } from "@/components/atoms/Button";
 import Link from "next/link";
-import html2canvas from "html2canvas";
 import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 
 export function Step3ShareQR({ eventId }: { eventId: string }) {
   const qrRef = React.useRef<HTMLDivElement>(null);
@@ -22,6 +22,8 @@ export function Step3ShareQR({ eventId }: { eventId: string }) {
   const handleDownload = async () => {
     if (!qrRef.current) return;
     try {
+      // Loaded on click so the ~200 KB library is not in the first bundle.
+      const { default: html2canvas } = await import("html2canvas");
       const canvas = await html2canvas(qrRef.current, { scale: 2, backgroundColor: null });
       const url = canvas.toDataURL("image/png");
       const a = document.createElement("a");
@@ -30,7 +32,7 @@ export function Step3ShareQR({ eventId }: { eventId: string }) {
       a.click();
       toast.success("QR Code downloaded successfully");
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("Failed to download QR code");
     }
   };

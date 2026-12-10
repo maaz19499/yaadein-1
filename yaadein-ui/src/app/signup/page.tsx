@@ -37,7 +37,7 @@ export default function SignupPage() {
   const supabase = createClient();
 
   const { control, handleSubmit } = useForm<SignupFormData>({
-    resolver: zodResolver(signupSchema as any),
+    resolver: zodResolver(signupSchema),
     defaultValues: {
       name: "",
       email: "",

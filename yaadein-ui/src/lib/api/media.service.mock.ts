@@ -1,10 +1,11 @@
+import type { ExportStatus } from './media.service';
 import type {
   Media,
   PresignedUrlRequest,
   PresignedUrlResponse,
   ConfirmUploadPayload
 } from '@/types/api/media.types';
-import type { GalleryResponse, Album } from '@/types/api/gallery.types';
+import type { GalleryResponse } from '@/types/api/gallery.types';
 
 // Mock media data with Unsplash images
 // Each event gallery is one big album, so albumIds array is empty
@@ -180,7 +181,10 @@ const mockMediaItems: Media[] = [
 ];
 
 export const mockMediaService = {
-  requestPresignedUrls: async (req: PresignedUrlRequest): Promise<PresignedUrlResponse> => {
+  requestPresignedUrls: async (
+    req: PresignedUrlRequest,
+    _guestSessionId?: string
+  ): Promise<PresignedUrlResponse> => {
     await new Promise(resolve => setTimeout(resolve, 500));
     
     return {
@@ -195,7 +199,7 @@ export const mockMediaService = {
     };
   },
   
-  confirmUpload: async (payload: ConfirmUploadPayload): Promise<Media> => {
+  confirmUpload: async (payload: ConfirmUploadPayload, _guestSessionId?: string): Promise<Media> => {
     await new Promise(resolve => setTimeout(resolve, 300));
     
     return {
@@ -237,12 +241,6 @@ export const mockMediaService = {
     };
   },
 
-  getAlbums: async (eventId: string): Promise<Album[]> => {
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 300));
-    return []; // No albums feature - each event gallery is one big album
-  },
-
   faceSearch: async (eventId: string, imageFile: File): Promise<{ mediaIds: string[] }> => {
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1000));
@@ -255,11 +253,21 @@ export const mockMediaService = {
     };
   },
   
-  deleteMedia: async (mediaId: string): Promise<void> => {
-    // Simulate API delay
+  deleteMedia: async (_mediaId: string, _eventId?: string, _guestSessionId?: string): Promise<void> => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    console.log(`Mock: Deleted media ${mediaId}`);
   },
+
+  getDownloadUrl: async (_eventId: string, mediaId: string): Promise<string> => {
+    const media = mockMediaItems.find((m) => m.id === mediaId);
+    return media?.url ?? mockMediaItems[0].url;
+  },
+
+  requestExport: async (_eventId: string): Promise<string> => 'mock-export',
+
+  getExportStatus: async (_eventId: string, _exportId: string): Promise<ExportStatus> => ({
+    status: 'ready',
+    downloadUrl: mockMediaItems[0].url,
+  }),
 };
 
 // Made with Bob

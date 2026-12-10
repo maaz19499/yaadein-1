@@ -1,52 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createRazorpayOrder } from '@/lib/payment/razorpay';
+import { forwardToApi } from '@/lib/payment/forward';
 
+// Only these fields are relayed. Amount, user and currency are decided by the API.
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { amount, currency, receipt, notes } = body;
-
-    // Validate amount
-    if (!amount || amount <= 0) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid amount' },
-        { status: 400 }
-      );
-    }
-
-    // Create Razorpay order
-    const order = await createRazorpayOrder({
-      amount,
-      currency,
-      receipt,
-      notes,
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: {
-          orderId: order.id,
-          amount: order.amount,
-          amountInINR: Number(order.amount) / 100,
-          currency: order.currency,
-          receipt: order.receipt,
-          status: order.status,
-          createdAt: order.created_at,
-        },
-        message: 'Order created successfully',
-      },
-      { status: 201 }
-    );
-  } catch (error: any) {
-    console.error('Order creation error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: 'Order creation failed',
-        message: error.message,
-      },
-      { status: 500 }
-    );
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body.eventId !== 'string' || typeof body.plan !== 'string') {
+    return NextResponse.json({ detail: 'eventId and plan are required.' }, { status: 400 });
   }
+
+  const addOnIds = Array.isArray(body.addOnIds)
+    ? body.addOnIds.filter((id: unknown): id is string => typeof id === 'string')
+    : [];
+
+  return forwardToApi('/api/v1/payments/orders', {
+    eventId: body.eventId,
+    plan: body.plan,
+    addOnIds,
+  });
 }

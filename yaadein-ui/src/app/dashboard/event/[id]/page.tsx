@@ -2,15 +2,13 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronLeft,
   Share2,
   Download,
   Search,
   X,
-  ChevronRight,
   Camera,
   CheckSquare,
   Square,
@@ -23,17 +21,17 @@ import {
 import * as Dialog from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import Image from "next/image";
-import JSZip from "jszip";
-
 import type { Event } from "@/types/api/events.types";
 import type { Media } from "@/types/api/media.types";
-import type { Album, GalleryResponse } from "@/types/api/gallery.types";
+import type { GalleryResponse } from "@/types/api/gallery.types";
 
 import { eventsService } from "@/lib/api/events.service";
 import { mediaService } from "@/lib/api/media.service";
 import { uploadFiles } from "@/lib/api/upload.service";
 import { subscribeToGallery } from "@/lib/realtime/gallery.realtime";
 import { queryKeys } from "@/lib/queryKeys";
+import { logger } from "@/lib/logger";
+import { MediaLightbox } from "@/components/organisms/MediaLightbox";
 import { HOST_PLANS } from "@/content/plans.content";
 
 import { AlbumChip } from "@/components/molecules/AlbumChip";
@@ -48,6 +46,8 @@ import { ProgressBar } from "@/components/atoms/ProgressBar";
 import { cn } from "@/lib/utils";
 
 const GALLERY_LIMIT = 30;
+const EXPORT_POLL_INTERVAL_MS = 3000;
+const EXPORT_MAX_POLLS = 60;
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -59,116 +59,6 @@ interface UploadingFile {
   status: "uploading" | "processing" | "complete" | "error";
   media?: Media;
   preview: string;
-}
-
-// ─── Lightbox ────────────────────────────────────────────────────────────────
-function Lightbox({
-  media,
-  initialIndex,
-  onClose,
-}: {
-  media: Media[];
-  initialIndex: number;
-  onClose: () => void;
-}) {
-  const [index, setIndex] = React.useState(initialIndex);
-  const current = media[index];
-
-  const prev = () => setIndex((i) => (i - 1 + media.length) % media.length);
-  const next = () => setIndex((i) => (i + 1) % media.length);
-
-  React.useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") prev();
-      if (e.key === "ArrowRight") next();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose]);
-
-  const handleDownload = async () => {
-    if (!current?.url) return;
-    const a = document.createElement("a");
-    a.href = current.url;
-    a.download = `photo-${current.id}`;
-    a.target = "_blank";
-    a.click();
-  };
-
-  if (!current) return null;
-  return (
-    <div className="fixed inset-0 z-[100] bg-black/95 flex flex-col">
-      <div className="flex items-center justify-between px-4 py-3 text-white">
-        <span className="text-sm text-white/60">
-          {index + 1} / {media.length}
-        </span>
-        <div className="flex gap-3">
-          <button
-            onClick={handleDownload}
-            className="p-2 rounded-full hover:bg-white/10 transition-colors"
-            aria-label="Download"
-          >
-            <Download className="h-5 w-5" />
-          </button>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-full hover:bg-white/10 transition-colors"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 relative flex items-center justify-center">
-        <button
-          onClick={prev}
-          className="absolute left-2 z-10 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white transition-colors"
-          aria-label="Previous"
-        >
-          <ChevronLeft className="h-6 w-6" />
-        </button>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.id}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.15 }}
-            className="relative w-full h-full"
-          >
-            {current.type === "video" ? (
-              <video
-                src={current.url}
-                controls
-                className="max-h-full max-w-full mx-auto"
-                style={{ maxHeight: "calc(100vh - 120px)" }}
-              />
-            ) : (
-              <Image
-                src={current.url}
-                alt="Gallery photo"
-                fill
-                className="object-contain"
-                unoptimized
-                priority
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-
-        <button
-          onClick={next}
-          className="absolute right-2 z-10 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white transition-colors"
-          aria-label="Next"
-        >
-          <ChevronRight className="h-6 w-6" />
-        </button>
-      </div>
-    </div>
-  );
 }
 
 // ─── Share Link Dialog ────────────────────────────────────────────────────────
@@ -183,34 +73,18 @@ function ShareLinkDialog({
   selectedIds: string[];
   eventId: string;
 }) {
-  const [shareLink, setShareLink] = React.useState("");
-  const [isGenerating, setIsGenerating] = React.useState(false);
-
-  React.useEffect(() => {
-    if (open && selectedIds.length > 0) {
-      generateShareLink();
-    }
-  }, [open, selectedIds]);
-
-  const generateShareLink = async () => {
-    setIsGenerating(true);
-    try {
-      const baseUrl = window.location.origin;
-      const mediaIdsParam = selectedIds.join(",");
-      const link = `${baseUrl}/e/${eventId}/gallery?shared=${encodeURIComponent(mediaIdsParam)}`;
-      setShareLink(link);
-    } catch (error) {
-      toast.error("Failed to generate share link");
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+  // The link is built from props and the current origin, so it needs no state or
+  // effect. The dialog only mounts in the browser after a click.
+  const shareLink =
+    open && selectedIds.length > 0 && typeof window !== "undefined"
+      ? `${window.location.origin}/e/${eventId}/gallery?shared=${encodeURIComponent(selectedIds.join(","))}`
+      : "";
 
   const handleCopyLink = async () => {
     try {
       await navigator.clipboard.writeText(shareLink);
       toast.success("Link copied to clipboard!");
-    } catch (error) {
+    } catch {
       toast.error("Failed to copy link");
     }
   };
@@ -227,7 +101,7 @@ function ShareLinkDialog({
             Share {selectedIds.length} selected {selectedIds.length === 1 ? "photo" : "photos"} with others
           </Dialog.Description>
 
-          {isGenerating ? (
+          {!shareLink ? (
             <div className="flex items-center justify-center py-8">
               <Spinner size="lg" />
             </div>
@@ -302,7 +176,6 @@ function UploadDialog({
       await uploadFiles({
         eventId,
         files,
-        faceConsent: true,
         onProgress: (fileIndex, progress) => {
           setUploadingFiles((prev) =>
             prev.map((f, i) => (i === fileIndex ? { ...f, progress } : f))
@@ -316,7 +189,7 @@ function UploadDialog({
           );
         },
         onError: (fileIndex, error) => {
-          console.error(`Upload error for file ${fileIndex}:`, error);
+          logger.error(`Upload error for file ${fileIndex}:`, error);
           setUploadingFiles((prev) =>
             prev.map((f, i) => (i === fileIndex ? { ...f, status: "error" as const } : f))
           );
@@ -328,11 +201,12 @@ function UploadDialog({
       
       // Close dialog after a short delay
       setTimeout(() => {
+        newFiles.forEach((f) => URL.revokeObjectURL(f.preview));
         onClose();
         setUploadingFiles([]);
       }, 1500);
     } catch (error) {
-      console.error("Upload failed:", error);
+      logger.error("Upload failed:", error);
       toast.error("Some files failed to upload");
     } finally {
       setIsUploading(false);
@@ -460,7 +334,7 @@ function StorageProgressBar({ event, totalSizeBytes }: { event: Event; totalSize
       )}
       {isNearLimit && !isAtLimit && (
         <p className="text-xs text-warning mt-1">
-          You're running low on storage space.
+          You&apos;re running low on storage space.
         </p>
       )}
     </div>
@@ -470,16 +344,16 @@ function StorageProgressBar({ event, totalSizeBytes }: { event: Event; totalSize
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function DashboardEventGalleryPage({ params }: PageProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [event, setEvent] = React.useState<Event | null>(null);
   const [initialGallery, setInitialGallery] = React.useState<GalleryResponse | null>(null);
-  const [initialAlbums, setInitialAlbums] = React.useState<Album[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [loadError, setLoadError] = React.useState(false);
 
   const [activeAlbum, setActiveAlbum] = React.useState<string | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [debouncedSearch, setDebouncedSearch] = React.useState("");
   const [newMediaCount, setNewMediaCount] = React.useState(0);
-  const [realtimeMedia, setRealtimeMedia] = React.useState<Media[]>([]);
   const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
   const [shareLinkOpen, setShareLinkOpen] = React.useState(false);
   const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false);
@@ -501,20 +375,20 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
         const resolvedParams = await params;
         const { id } = resolvedParams;
 
-        const [fetchedEvent, fetchedGallery, fetchedAlbums] = await Promise.all([
-          eventsService.getEvent(id),
-          mediaService.getGallery(id, { limit: 30 }),
-          mediaService.getAlbums(id).catch(() => []),
-        ]);
+        // The event is fetched first: the gallery needs its UUID, not the slug.
+        const fetchedEvent = await eventsService.getEvent(id);
+        const fetchedGallery = await mediaService.getGallery(fetchedEvent.id, { limit: 30 });
 
         if (!isMounted) return;
 
         setEvent(fetchedEvent);
         setInitialGallery(fetchedGallery);
-        setInitialAlbums(fetchedAlbums);
       } catch (err) {
-        console.error("Failed to load gallery data:", err);
-        toast.error("Failed to load event gallery");
+        logger.error("Failed to load gallery data:", err);
+        if (isMounted) {
+          setLoadError(true);
+          toast.error("Failed to load event gallery");
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -535,15 +409,16 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // Realtime subscription
+  // Realtime: a photo just became visible, so refetch the list from the API.
+  const eventId = event?.id;
   React.useEffect(() => {
-    if (!event) return;
-    const unsubscribe = subscribeToGallery(event.id, (media) => {
-      setRealtimeMedia((prev) => [media, ...prev]);
+    if (!eventId) return;
+    const unsubscribe = subscribeToGallery(eventId, () => {
       setNewMediaCount((c) => c + 1);
+      void queryClient.invalidateQueries({ queryKey: ["gallery", eventId] });
     });
     return unsubscribe;
-  }, [event?.id]);
+  }, [eventId, queryClient]);
 
   // Infinite query
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useInfiniteQuery({
@@ -584,12 +459,10 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
     return () => observer.disconnect();
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const allMedia = React.useMemo(() => {
-    const queryMedia = data?.pages.flatMap((p) => p.media) ?? initialGallery?.media ?? [];
-    const ids = new Set(queryMedia.map((m) => m.id));
-    const deduped = [...realtimeMedia.filter((m) => !ids.has(m.id)), ...queryMedia];
-    return deduped;
-  }, [data, realtimeMedia, initialGallery?.media]);
+  const allMedia = React.useMemo(
+    () => data?.pages.flatMap((p) => p.media) ?? initialGallery?.media ?? [],
+    [data, initialGallery?.media]
+  );
 
   // Calculate total storage used
   const totalStorageBytes = React.useMemo(() => {
@@ -637,51 +510,43 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
     }
   };
 
+  const startDownload = (url: string) => {
+    const a = document.createElement("a");
+    a.href = url;
+    a.rel = "noopener";
+    a.click();
+  };
+
+  // One file downloads straight from storage through a signed URL. Several files
+  // use a server-side ZIP of the whole event, so the browser never holds the
+  // files in memory.
   const handleDownloadSelected = async () => {
-    if (selectedIds.size === 0) return;
+    if (selectedIds.size === 0 || !event) return;
 
     setIsDownloading(true);
     try {
-      const selectedMedia = allMedia.filter((m) => selectedIds.has(m.id));
-
-      if (selectedMedia.length === 1) {
-        const media = selectedMedia[0];
-        const a = document.createElement("a");
-        a.href = media.url;
-        a.download = `photo-${media.id}`;
-        a.target = "_blank";
-        a.click();
+      if (selectedIds.size === 1) {
+        const [mediaId] = Array.from(selectedIds);
+        startDownload(await mediaService.getDownloadUrl(event.id, mediaId));
         toast.success("Download started!");
-      } else {
-        const zip = new JSZip();
-        
-        toast.info(`Preparing ${selectedMedia.length} files for download...`);
-
-        await Promise.all(
-          selectedMedia.map(async (media, index) => {
-            try {
-              const response = await fetch(media.url);
-              const blob = await response.blob();
-              const extension = media.type === "video" ? "mp4" : "jpg";
-              zip.file(`photo-${index + 1}.${extension}`, blob);
-            } catch (error) {
-              console.error(`Failed to fetch ${media.id}:`, error);
-            }
-          })
-        );
-
-        const zipBlob = await zip.generateAsync({ type: "blob" });
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${event?.name || "gallery"}-photos.zip`;
-        a.click();
-        URL.revokeObjectURL(url);
-
-        toast.success(`Downloaded ${selectedMedia.length} files!`);
+        return;
       }
+
+      toast.info("Preparing your download. This can take a minute...");
+      const exportId = await mediaService.requestExport(event.id);
+      for (let attempt = 0; attempt < EXPORT_MAX_POLLS; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, EXPORT_POLL_INTERVAL_MS));
+        const exportStatus = await mediaService.getExportStatus(event.id, exportId);
+        if (exportStatus.status === "ready" && exportStatus.downloadUrl) {
+          startDownload(exportStatus.downloadUrl);
+          toast.success("Download started!");
+          return;
+        }
+        if (exportStatus.status === "failed") break;
+      }
+      toast.error("The download could not be prepared. Please try again.");
     } catch (error) {
-      console.error("Download failed:", error);
+      logger.error("Download failed:", error);
       toast.error("Failed to download files");
     } finally {
       setIsDownloading(false);
@@ -697,6 +562,24 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
   const storageGB = plan?.storageGB || 20;
   const storageLimitBytes = storageGB * 1024 * 1024 * 1024;
   const isStorageFull = totalStorageBytes >= storageLimitBytes;
+
+  if (loadError) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center bg-surface-secondary gap-4 p-8 text-center">
+        <p role="alert" className="text-text-primary font-semibold">
+          We couldn&apos;t load this gallery.
+        </p>
+        <div className="flex gap-2">
+          <Button variant="primary" onClick={() => window.location.reload()}>
+            Try again
+          </Button>
+          <Button variant="secondary" onClick={() => router.push("/dashboard")}>
+            Back to dashboard
+          </Button>
+        </div>
+      </main>
+    );
+  }
 
   if (isLoading || !event || !initialGallery) {
     return (
@@ -809,7 +692,7 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
             count={initialGallery.totalCount}
             onClick={() => setActiveAlbum(null)}
           />
-          {initialAlbums.map((album) => (
+          {initialGallery.albums.map((album) => (
             <AlbumChip
               key={album.id}
               label={album.name}
@@ -918,7 +801,7 @@ export default function DashboardEventGalleryPage({ params }: PageProps) {
 
       {/* Lightbox */}
       {lightboxIndex !== null && !isSelectionMode && (
-        <Lightbox
+        <MediaLightbox
           media={allMedia}
           initialIndex={lightboxIndex}
           onClose={() => setLightboxIndex(null)}

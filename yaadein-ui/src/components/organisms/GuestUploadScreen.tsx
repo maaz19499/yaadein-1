@@ -1,15 +1,15 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import type { Event } from "@/types/api/events.types";
 import { useUploadStore } from "@/stores/upload.store";
 import { uploadFiles } from "@/lib/api/upload.service";
+import { getGuestAuth } from "@/lib/storage";
+import { logger } from "@/lib/logger";
 
-import { ConsentBanner } from "@/components/molecules/ConsentBanner";
 import { AvatarGroup } from "@/components/atoms/AvatarGroup";
 import { Button } from "@/components/atoms/Button";
 
@@ -28,11 +28,19 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
   const [selectedFiles, setSelectedFiles] = React.useState<File[]>([]);
   const [previews, setPreviews] = React.useState<string[]>([]);
 
-  const [faceConsent, setFaceConsent] = React.useState(false);
   const [isUploading, setIsUploading] = React.useState(false);
   const [fileIds, setFileIds] = React.useState<string[]>([]);
 
   const { uploads, addFiles, updateProgress, setStatus } = useUploadStore();
+
+  // Free any preview blobs still held when the guest leaves the screen.
+  const previewsRef = React.useRef<string[]>([]);
+  React.useEffect(() => {
+    previewsRef.current = previews;
+  }, [previews]);
+  React.useEffect(() => {
+    return () => previewsRef.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   const handleFilesSelected = (fileList: FileList) => {
     const newFiles = Array.from(fileList);
@@ -53,8 +61,7 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
     if (selectedFiles.length === 0) return;
     setIsUploading(true);
 
-    const storedAuth = localStorage.getItem(`yaadein_guest_auth_${event.id}`);
-    const guestSessionId = storedAuth ? JSON.parse(storedAuth).guestSessionId as string | undefined : undefined;
+    const guestSessionId = getGuestAuth(event.id)?.guestSessionId;
 
     if (!guestSessionId) {
       toast.error("Guest session expired. Please rejoin the event.");
@@ -70,7 +77,6 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
       await uploadFiles({
         eventId: event.id,
         files: selectedFiles,
-        faceConsent,
         guestSessionId,
         onProgress: (index, progress) => {
           updateProgress(ids[index], progress);
@@ -87,7 +93,7 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
       toast.success("All photos uploaded successfully!");
       router.push(`/e/${event.slug}/gallery`);
     } catch (err) {
-      console.error(err);
+      logger.error(err);
       toast.error("Upload process encountered an error.");
       setIsUploading(false);
     }
@@ -137,14 +143,6 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
           )}
         </div>
 
-        {/* ConsentBanner */}
-        {event.enableFaceSearch && !isUploading && (
-          <ConsentBanner
-            eventName={event.name}
-            onConsent={setFaceConsent}
-          />
-        )}
-
         {/* Upload Dropzone */}
         {!isUploading && (
           <UploadDropzone
@@ -175,16 +173,18 @@ export function GuestUploadScreen({ event, guestName }: GuestUploadScreenProps) 
                 <div key={i} className="relative">
                   <PhotoThumbnail
                     src={src}
-                    alt="Selected"
+                    alt={`Selected photo ${i + 1}`}
                     status={isUploading ? status : "ready"}
                     uploadProgress={progress}
                   />
                   {!isUploading && (
                     <button
+                      type="button"
                       onClick={() => handleRemoveFile(i)}
-                      className="absolute -top-2 -right-2 h-6 w-6 bg-error text-white rounded-full flex items-center justify-center shadow-sm text-xs font-bold"
+                      aria-label={`Remove photo ${i + 1}`}
+                      className="absolute -top-2 -right-2 h-6 w-6 bg-error text-white rounded-full flex items-center justify-center shadow-sm text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
                     >
-                      &times;
+                      <span aria-hidden="true">&times;</span>
                     </button>
                   )}
                 </div>
