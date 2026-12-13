@@ -1,0 +1,74 @@
+/* Scoped utilities for Yaadein Digital Invite Templates (no global token overrides) */
+
+.font-serif-cormorant {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+.font-serif-bodoni {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+}
+.font-serif-cinzel {
+  font-family: "Cinzel", Georgia, serif;
+}
+.font-serif-playfair {
+  font-family: "Playfair Display", Georgia, serif;
+}
+.font-serif-dm {
+  font-family: "DM Serif Display", Georgia, serif;
+}
+.font-script-vibes {
+  font-family: "Great Vibes", cursive;
+}
+.font-sans-jakarta {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+.font-sans-montserrat {
+  font-family: "Montserrat", system-ui, sans-serif;
+}
+.font-sans-space {
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.paper-grain {
+  background-image: radial-gradient(rgba(26, 26, 46, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(196, 98, 45, 0.025) 1px, transparent 0);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+.velvet-pleats {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 24px,
+    rgba(0, 0, 0, 0.16) 24px,
+    rgba(0, 0, 0, 0.16) 48px
+  );
+}
+
+.foil-gold-text {
+  background: linear-gradient(
+    120deg,
+    #b68938 0%,
+    #f3dc99 35%,
+    #d4a853 55%,
+    #fff0c2 75%,
+    #a87c2d 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.foil-silver-text {
+  background: linear-gradient(
+    120deg,
+    #8b95a5 0%,
+    #e8eef7 35%,
+    #b8c2d1 55%,
+    #ffffff 78%,
+    #7c8696 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
