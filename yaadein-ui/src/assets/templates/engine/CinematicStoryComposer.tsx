@@ -21,6 +21,7 @@ import { ShareInviteButton } from "./InteractiveRsvp";
 import { YaadeinGalleryBridge } from "./YaadeinGalleryBridge";
 import { buildMapsLink } from "./LuxurySections";
 import { BotanicalSprigSvg } from "./Motifs";
+import { RevealOverlay } from "./RevealOverlay";
 
 export interface CinematicHotel {
   name: string;
@@ -183,7 +184,9 @@ export function CinematicStoryComposer({
   revealOverride?: RevealStyle;
   onRsvpSubmit?: (payload: RsvpSubmission) => void;
 }) {
-  const skipCover = mode === "edit" || mode === "preview" || revealOverride === "none";
+  const useOverrideReveal = Boolean(revealOverride && revealOverride !== "none");
+  const skipCover =
+    mode === "edit" || mode === "preview" || revealOverride === "none" || useOverrideReveal;
   const [opened, setOpened] = useState(skipCover);
   const [playingRevealVideo, setPlayingRevealVideo] = useState(false);
   const revealVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -280,7 +283,7 @@ export function CinematicStoryComposer({
   const activeDay = spec.scheduleDays[activeDayIdx] ?? spec.scheduleDays[0];
   const polaroidRotations = useMemo(() => [-8, 5, -3, 7, -6, 4], []);
 
-  return (
+  const storyBody = (
     <div
       className="cinematic-paper-desk relative min-h-screen w-full overflow-x-hidden font-sans-jakarta"
       style={{ color: spec.inkColor }}
@@ -1221,4 +1224,37 @@ export function CinematicStoryComposer({
       </ContentTag>
     </div>
   );
+
+  if (useOverrideReveal && revealOverride) {
+    return (
+      <RevealOverlay
+        key={`${revealOverride}-${data.openingVideo?.videoId ?? "default"}`}
+        styleType={revealOverride}
+        headline={data.headline}
+        eyebrow={data.eyebrow}
+        monogram={data.honorees.monogram || "✦"}
+        displayDate={data.displayDate}
+        displayTime={data.displayTime}
+        photoUrl={data.honorees.photoUrl}
+        openingVideoId={data.openingVideo?.videoId}
+        bgColor={spec.doorColor || spec.accentColor}
+        accentColor="#FFFFFF"
+        textColor="#FFFFFF"
+        autoSkipInEdit={mode === "edit" || mode === "preview"}
+        onUnveil={() => {
+          if (data.audio.enabled && data.audio.audioUrl) {
+            if (!audioRef.current) {
+              audioRef.current = new Audio(data.audio.audioUrl);
+              audioRef.current.loop = true;
+            }
+            audioRef.current.play().then(() => setMusicPlaying(true)).catch(() => {});
+          }
+        }}
+      >
+        {storyBody}
+      </RevealOverlay>
+    );
+  }
+
+  return storyBody;
 }

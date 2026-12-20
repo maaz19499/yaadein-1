@@ -119,7 +119,9 @@ export function LuxuryInviteComposer({
   footerSlot?: React.ReactNode;
 }) {
   const [unveiled, setUnveiled] = useState(false);
-  const effectiveReveal = revealOverride ?? spec.revealStyle;
+  const effectiveReveal =
+    revealOverride ??
+    (data.openingVideo?.enabled && data.openingVideo.videoId ? "video" : spec.revealStyle);
   const skipReveal = mode === "edit" || mode === "preview";
   const isForcedMobile = viewportMode === "mobile";
 
@@ -140,10 +142,15 @@ export function LuxuryInviteComposer({
 
   return (
     <RevealOverlay
+      key={`${effectiveReveal}-${data.openingVideo?.videoId ?? "default"}`}
       styleType={effectiveReveal}
       headline={data.headline}
       eyebrow={data.eyebrow}
       monogram={data.honorees.monogram || "✦"}
+      displayDate={data.displayDate}
+      displayTime={data.displayTime}
+      photoUrl={data.honorees.photoUrl}
+      openingVideoId={data.openingVideo?.videoId}
       bgColor={spec.darkMode ? spec.bgColor : spec.accentColor}
       accentColor={spec.darkMode ? spec.accentColor : spec.surfaceColor}
       textColor={spec.darkMode ? spec.textColor : "#FFFFFF"}
