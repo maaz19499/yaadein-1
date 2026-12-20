@@ -18,6 +18,19 @@
 .font-script-vibes {
   font-family: "Great Vibes", cursive;
 }
+.font-script-italianno {
+  font-family: "Italianno", "Great Vibes", cursive;
+}
+.font-script-petit {
+  font-family: "Petit Formal Script", "Great Vibes", cursive;
+}
+.cinematic-paper-desk {
+  background-color: #f8f5f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+.azure-wash-animated {
+  background: linear-gradient(180deg, #e8f1f8 0%, #f5f9fc 30%, #dcebf6 62%, #f4f7fb 100%);
+}
 .font-sans-jakarta {
   font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }

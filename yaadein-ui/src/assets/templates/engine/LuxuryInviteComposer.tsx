@@ -22,6 +22,7 @@ import {
 } from "./Motifs";
 
 export type HeroVariant =
+  | "illustrated-poster"
   | "royal-lantern-arch"
   | "wax-arched-portrait"
   | "editorial-vogue-split"
@@ -64,6 +65,36 @@ export interface TemplateStyleSpec {
   paperTexture?: boolean;
   frameBorder?: "double" | "single" | "none";
   customBadge?: string;
+  illustrationUrl?: string;
+  posterScrim?: string;
+  scriptHeadline?: boolean;
+}
+
+function parseDateColumns(data: InviteData): {
+  day: string;
+  dayNum: string;
+  monthYear: string;
+} {
+  if (data.displayDay && data.displayDayNumber && data.displayMonthYear) {
+    return {
+      day: data.displayDay,
+      dayNum: data.displayDayNumber,
+      monthYear: data.displayMonthYear,
+    };
+  }
+  const match = data.displayDate.match(/([A-Za-z]+),?\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
+  if (match) {
+    return {
+      day: match[1].toUpperCase(),
+      dayNum: match[2],
+      monthYear: `${match[3].toUpperCase()}, ${match[4]}`,
+    };
+  }
+  return {
+    day: "DATE",
+    dayNum: "✦",
+    monthYear: data.displayDate.toUpperCase(),
+  };
 }
 
 export function LuxuryInviteComposer({
@@ -88,7 +119,9 @@ export function LuxuryInviteComposer({
   footerSlot?: React.ReactNode;
 }) {
   const [unveiled, setUnveiled] = useState(false);
-  const effectiveReveal = revealOverride ?? spec.revealStyle;
+  const effectiveReveal =
+    revealOverride ??
+    (data.openingVideo?.enabled && data.openingVideo.videoId ? "video" : spec.revealStyle);
   const skipReveal = mode === "edit" || mode === "preview";
   const isForcedMobile = viewportMode === "mobile";
 
@@ -104,13 +137,20 @@ export function LuxuryInviteComposer({
       : "";
 
   const ContentWrapper = viewportMode ? "article" : "main";
+  const isIllustratedPoster = spec.heroVariant === "illustrated-poster" && Boolean(spec.illustrationUrl);
+  const dateCols = parseDateColumns(data);
 
   return (
     <RevealOverlay
+      key={`${effectiveReveal}-${data.openingVideo?.videoId ?? "default"}`}
       styleType={effectiveReveal}
       headline={data.headline}
       eyebrow={data.eyebrow}
       monogram={data.honorees.monogram || "✦"}
+      displayDate={data.displayDate}
+      displayTime={data.displayTime}
+      photoUrl={data.honorees.photoUrl}
+      openingVideoId={data.openingVideo?.videoId}
       bgColor={spec.darkMode ? spec.bgColor : spec.accentColor}
       accentColor={spec.darkMode ? spec.accentColor : spec.surfaceColor}
       textColor={spec.darkMode ? spec.textColor : "#FFFFFF"}
@@ -123,6 +163,26 @@ export function LuxuryInviteComposer({
         }`}
         style={{ backgroundColor: spec.bgColor, color: spec.textColor }}
       >
+        {/* Continuous full-page illustrated backdrop so the theme never drops off when scrolling */}
+        {isIllustratedPoster && spec.illustrationUrl && (
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+            <div
+              className="absolute inset-0 bg-repeat-y bg-top"
+              style={{
+                backgroundImage: `url(${spec.illustrationUrl})`,
+                backgroundSize: isForcedMobile ? "100% auto" : "min(100%, 720px) auto",
+                opacity: 0.42,
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(180deg, transparent 0%, ${spec.bgColor}99 42%, ${spec.bgColor}B8 70%, ${spec.bgColor}99 100%)`,
+              }}
+            />
+          </div>
+        )}
+
         {spec.ornament === "lanterns" && <HangingLanterns color={spec.accentColor} />}
         {spec.ornament === "art-deco" && <ArtDecoCorners color={spec.accentColor} />}
         {spec.ornament === "celestial" && <CelestialStarsSvg color={spec.accentColor} />}
@@ -130,34 +190,38 @@ export function LuxuryInviteComposer({
           <>
             <BotanicalSprigSvg
               color={spec.accentColor}
-              className="pointer-events-none absolute top-0 left-0 h-32 w-32 opacity-75 sm:h-44 sm:w-44"
+              className="pointer-events-none absolute top-0 left-0 z-[1] h-32 w-32 opacity-65 sm:h-44 sm:w-44"
             />
             <BotanicalSprigSvg
               color={spec.accentColor}
               flip
-              className="pointer-events-none absolute right-0 bottom-0 h-32 w-32 opacity-75 sm:h-44 sm:w-44"
+              className="pointer-events-none absolute right-0 bottom-0 z-[1] h-36 w-36 opacity-70 sm:h-48 sm:w-48"
+            />
+            <BotanicalSprigSvg
+              color={spec.accentColor}
+              className="pointer-events-none absolute bottom-0 left-0 z-[1] h-32 w-32 -scale-x-100 opacity-55 sm:h-44 sm:w-44"
             />
           </>
         )}
 
         {spec.frameBorder !== "none" && (
           <div
-            className="pointer-events-none absolute inset-3 rounded-xl border sm:inset-5"
-            style={{ borderColor: `${spec.accentColor}40` }}
+            className="pointer-events-none absolute inset-2.5 z-[1] rounded-2xl border sm:inset-5"
+            style={{ borderColor: `${spec.accentColor}55` }}
           >
             {spec.frameBorder === "double" && (
               <div
-                className="absolute inset-1.5 rounded-lg border"
-                style={{ borderColor: `${spec.accentColor}25` }}
+                className="absolute inset-1.5 rounded-xl border"
+                style={{ borderColor: `${spec.accentColor}30` }}
               />
             )}
           </div>
         )}
 
         <ContentWrapper
-          className={`relative z-10 mx-auto max-w-4xl px-5 py-14 ${
-            isForcedMobile ? "" : "sm:px-10 sm:py-20"
-          }`}
+          className={`relative z-10 mx-auto max-w-4xl ${
+            isIllustratedPoster ? "px-3 py-6" : "px-5 py-14"
+          } ${isForcedMobile ? "" : isIllustratedPoster ? "sm:px-8 sm:py-10" : "sm:px-10 sm:py-20"}`}
         >
           {headerSlot}
 
@@ -167,6 +231,126 @@ export function LuxuryInviteComposer({
             transition={{ duration: 0.65 }}
             className="relative flex flex-col items-center text-center"
           >
+            {isIllustratedPoster ? (
+              <div
+                className={`relative mx-auto w-full max-w-[520px] overflow-hidden rounded-2xl border shadow-2xl ${
+                  isForcedMobile ? "min-h-[650px]" : "min-h-[660px] sm:min-h-[780px]"
+                }`}
+                style={{ borderColor: spec.borderColor }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={spec.illustrationUrl}
+                  alt={data.headline}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                />
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      spec.posterScrim ??
+                      "radial-gradient(ellipse at center, rgba(255,252,247,0.82) 0%, rgba(255,252,247,0.48) 54%, rgba(255,252,247,0.04) 84%)",
+                  }}
+                />
+
+                <div
+                  className={`relative z-10 flex flex-col items-center justify-center px-6 pt-28 pb-44 text-center ${
+                    isForcedMobile
+                      ? "min-h-[650px]"
+                      : "min-h-[660px] sm:min-h-[780px] sm:px-12 sm:pt-36 sm:pb-52"
+                  }`}
+                >
+                  {data.sacredVerse && (
+                    <p
+                      onClick={() => clickField("sacredVerse")}
+                      className="mb-2 max-w-xs text-xs font-medium tracking-wide sm:text-sm"
+                      style={{ color: spec.accentColor }}
+                    >
+                      {data.sacredVerse}
+                    </p>
+                  )}
+
+                  <HairlineDivider color={spec.accentColor} className="mb-3 w-44" />
+
+                  <p
+                    onClick={() => clickField("eyebrow")}
+                    className="font-sans-montserrat max-w-[270px] text-[9.5px] font-semibold leading-relaxed tracking-[0.22em] uppercase sm:max-w-xs sm:text-[10px]"
+                    style={{ color: spec.mutedColor }}
+                  >
+                    {data.eyebrow}
+                  </p>
+
+                  <h1
+                    onClick={() => clickField("headline")}
+                    className={`${
+                      spec.scriptHeadline
+                        ? spec.scriptFontClass || "font-script-vibes"
+                        : spec.displayFontClass
+                    } ${headlineStyleClass} mt-3 break-words text-4xl leading-[1.15] font-semibold ${
+                      isForcedMobile ? "" : "sm:text-5xl"
+                    }`}
+                    style={{ color: spec.textColor }}
+                  >
+                    {data.headline}
+                  </h1>
+
+                  <p
+                    onClick={() => clickField("subheadline")}
+                    className="mt-2.5 max-w-[265px] text-[11.5px] leading-relaxed sm:max-w-xs sm:text-xs"
+                    style={{ color: spec.mutedColor }}
+                  >
+                    {data.subheadline}
+                  </p>
+
+                  {/* Editorial 3-Column Date & Time Lockup */}
+                  <div className="my-4 grid w-full max-w-[310px] grid-cols-3 items-center gap-2">
+                    <div
+                      className="border-y py-1.5 text-[9.5px] font-semibold tracking-[0.18em] uppercase"
+                      style={{ borderColor: `${spec.accentColor}75`, color: spec.textColor }}
+                    >
+                      {dateCols.day}
+                    </div>
+                    <div className="px-1">
+                      <div
+                        className="font-serif-cormorant text-3xl leading-none font-bold sm:text-4xl"
+                        style={{ color: spec.textColor }}
+                      >
+                        {dateCols.dayNum}
+                      </div>
+                      <div
+                        className="font-sans-montserrat mt-1 text-[8.5px] font-semibold tracking-[0.16em] uppercase"
+                        style={{ color: spec.accentColor }}
+                      >
+                        {dateCols.monthYear}
+                      </div>
+                    </div>
+                    <div
+                      className="border-y py-1.5 text-[9.5px] font-semibold tracking-[0.14em] uppercase"
+                      style={{ borderColor: `${spec.accentColor}75`, color: spec.textColor }}
+                    >
+                      {data.displayTime}
+                    </div>
+                  </div>
+
+                  <div className="mt-1 max-w-[250px] text-[11px] leading-snug sm:max-w-xs">
+                    <p
+                      className="font-script-vibes text-lg leading-none"
+                      style={{ color: spec.accentColor }}
+                    >
+                      Venue
+                    </p>
+                    <p className="mt-1 font-semibold" style={{ color: spec.textColor }}>
+                      {data.venue.name}
+                    </p>
+                    <p className="text-[10.5px]" style={{ color: spec.mutedColor }}>
+                      {data.venue.addressLine1}
+                      {data.venue.city ? `, ${data.venue.city}` : ""}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
             {spec.heroVariant === "royal-lantern-arch" && (
               <MughalArchSvg
                 color={spec.accentColor}
@@ -393,16 +577,33 @@ export function LuxuryInviteComposer({
                 {data.lunarOrSubDate ? ` · ${data.lunarOrSubDate}` : ""}
               </p>
             </div>
+              </>
+            )}
           </motion.section>
 
           <section className="mt-12 text-center">
             <div
-              className="rounded-2xl border p-6 sm:p-9"
+              className="relative overflow-hidden rounded-2xl border p-6 shadow-md backdrop-blur-[2px] sm:p-9"
               style={{
-                backgroundColor: spec.secondaryBg || spec.surfaceColor,
+                backgroundColor: isIllustratedPoster
+                  ? "rgba(255, 253, 249, 0.88)"
+                  : spec.secondaryBg || spec.surfaceColor,
                 borderColor: spec.borderColor,
               }}
             >
+              {isIllustratedPoster && spec.ornament === "mandala" && (
+                <LotusMandalaSvg
+                  color={spec.accentColor}
+                  size={44}
+                  className="mx-auto mb-3 opacity-85"
+                />
+              )}
+              {isIllustratedPoster && spec.ornament === "botanical" && (
+                <BotanicalSprigSvg
+                  color={spec.accentColor}
+                  className="pointer-events-none absolute -top-2 -right-2 h-24 w-24 opacity-35"
+                />
+              )}
               <p
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.25em] uppercase"
                 style={{ color: spec.accentColor }}
@@ -455,6 +656,7 @@ export function LuxuryInviteComposer({
           {data.itinerary.length > 0 && (
             <section className="mt-12">
               <div className="mb-6 text-center">
+                {isIllustratedPoster && <HairlineDivider color={spec.accentColor} className="mb-3" />}
                 <p
                   className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                   style={{ color: spec.accentColor }}
@@ -528,20 +730,39 @@ export function LuxuryInviteComposer({
             />
           </section>
 
-          <section className="mt-10">
-            <YaadeinGalleryBridge
-              gallery={data.yaadeinGallery}
-              accentColor={spec.accentColor}
-              surfaceColor={spec.surfaceColor}
-              textColor={spec.textColor}
-              mutedColor={spec.mutedColor}
-              borderColor={spec.borderColor}
-              darkMode={spec.darkMode}
-              forceSingleColumn={isForcedMobile}
-            />
-          </section>
+          {data.yaadeinGallery.enabled && (
+            <section className="mt-10">
+              <YaadeinGalleryBridge
+                gallery={data.yaadeinGallery}
+                accentColor={spec.accentColor}
+                surfaceColor={spec.surfaceColor}
+                textColor={spec.textColor}
+                mutedColor={spec.mutedColor}
+                borderColor={spec.borderColor}
+                darkMode={spec.darkMode}
+                forceSingleColumn={isForcedMobile}
+              />
+            </section>
+          )}
 
-          <footer className="mt-14 text-center">
+          <footer
+            className={`mt-14 text-center ${
+              isIllustratedPoster
+                ? "relative overflow-hidden rounded-2xl border px-6 py-10 shadow-md backdrop-blur-[2px]"
+                : ""
+            }`}
+            style={
+              isIllustratedPoster
+                ? {
+                    backgroundColor: "rgba(255, 253, 249, 0.88)",
+                    borderColor: spec.borderColor,
+                  }
+                : undefined
+            }
+          >
+            {isIllustratedPoster && spec.ornament === "mandala" && (
+              <LotusMandalaSvg color={spec.accentColor} size={52} className="mx-auto mb-3 opacity-85" />
+            )}
             <HairlineDivider color={spec.accentColor} className="mb-6" />
             <h3 className={`${spec.displayFontClass} text-3xl font-medium sm:text-4xl`}>
               {data.closing.heading}

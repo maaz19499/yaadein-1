@@ -22,6 +22,8 @@ import {
 import type { EventCategory, InviteData, RevealStyle, TemplateMetadata } from "../core/types";
 import { CATEGORY_LIST } from "../core/fonts";
 import { DEFAULT_INVITE_DATA } from "../core/defaults";
+import { TEMPLATE_SAMPLE_OVERRIDES } from "../core/themeSamples";
+import { DEFAULT_OPENING_VIDEO_ID, OPENING_VIDEO_PRESETS } from "../core/openingVideos";
 import { getTemplatesMetadataByCategory, searchTemplateMetadata } from "../registry";
 import { DynamicTemplateRenderer } from "../engine/DynamicTemplateRenderer";
 
@@ -49,6 +51,19 @@ function InputLabel({ label, htmlFor }: { label: string; htmlFor: string }) {
 const MAX_AUDIO_SIZE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac)$/i;
 
+function buildThemeData(category: EventCategory, templateId: string): InviteData {
+  const base = DEFAULT_INVITE_DATA[category];
+  const sample = TEMPLATE_SAMPLE_OVERRIDES[templateId];
+  if (!sample) return base;
+  return {
+    ...base,
+    ...sample,
+    venue: sample.venue ? { ...base.venue, ...sample.venue } : base.venue,
+    dressCode: sample.dressCode ? sample.dressCode : base.dressCode,
+    closing: sample.closing ? { ...base.closing, ...sample.closing } : base.closing,
+  };
+}
+
 export function TemplateStudio({
   initialCategory = "wedding",
   initialTemplateId,
@@ -56,19 +71,26 @@ export function TemplateStudio({
   onAudioUpload,
   onPublishTemplate,
 }: TemplateStudioProps) {
+  const defaultTemplateId =
+    initialTemplateId ?? getTemplatesMetadataByCategory(initialCategory)[0].id;
   const [category, setCategory] = useState<EventCategory>(initialCategory);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string>(
-    initialTemplateId ?? getTemplatesMetadataByCategory(initialCategory)[0].id
-  );
+  const [selectedId, setSelectedId] = useState<string>(defaultTemplateId);
 
   const [dataByCategory, setDataByCategory] = useState<Record<EventCategory, InviteData>>(() => {
-    if (!initialData) return DEFAULT_INVITE_DATA;
-    return {
+    const initialSet = {
       ...DEFAULT_INVITE_DATA,
+      [initialCategory]: buildThemeData(initialCategory, defaultTemplateId),
+    };
+    if (!initialData) return initialSet;
+    return {
+      ...initialSet,
       [initialData.eventCategory]: initialData,
     };
   });
+  const [editedCategories, setEditedCategories] = useState<Partial<Record<EventCategory, boolean>>>(
+    () => (initialData ? { [initialData.eventCategory]: true } : {})
+  );
 
   const [editorTab, setEditorTab] = useState<EditorTab>("basics");
   const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
@@ -123,18 +145,29 @@ export function TemplateStudio({
 
   const updateActiveData = (updater: (prev: InviteData) => InviteData) => {
     const cat = selectedTemplate.category;
+    setEditedCategories((prev) => ({ ...prev, [cat]: true }));
     setDataByCategory((prev) => ({
       ...prev,
       [cat]: updater(prev[cat]),
     }));
   };
 
+  const applyTemplateSelection = (tpl: TemplateMetadata) => {
+    setSelectedId(tpl.id);
+    setLiveRevealMode(false);
+    if (!editedCategories[tpl.category]) {
+      setDataByCategory((prev) => ({
+        ...prev,
+        [tpl.category]: buildThemeData(tpl.category, tpl.id),
+      }));
+    }
+  };
+
   const handleCategoryChange = (nextCategory: EventCategory) => {
     setCategory(nextCategory);
     setSearchQuery("");
     const first = getTemplatesMetadataByCategory(nextCategory)[0];
-    if (first) setSelectedId(first.id);
-    setLiveRevealMode(false);
+    if (first) applyTemplateSelection(first);
   };
 
   const handleReplayReveal = () => {
@@ -147,9 +180,10 @@ export function TemplateStudio({
 
   const handleResetCategoryData = () => {
     const cat = selectedTemplate.category;
+    setEditedCategories((prev) => ({ ...prev, [cat]: false }));
     setDataByCategory((prev) => ({
       ...prev,
-      [cat]: DEFAULT_INVITE_DATA[cat],
+      [cat]: buildThemeData(cat, selectedTemplate.id),
     }));
   };
 
@@ -244,7 +278,7 @@ export function TemplateStudio({
                 Yaadein Invite Studio
               </h1>
               <p className="text-[11px] text-[#6B6567]">
-                40 Couture React Templates · Live Content Editor
+                52 Couture, Illustrated & Cinematic Templates · Standalone + Yaadein Ready
               </p>
             </div>
           </div>
@@ -318,73 +352,7 @@ export function TemplateStudio({
         <div className="mx-auto mt-3 flex max-w-[1600px] items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           {CATEGORY_LIST.map((cat) => {
             const active = category === cat.id && !searchQuery.trim();
-            const handleAudioFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setAudioUploadError(null);
-    if (!activeData.audio.rightsConfirmed) {
-      setAudioUploadError("Please confirm music rights & licensing before uploading.");
-      return;
-    }
-
-    const isValidType = file.type.startsWith("audio/") || ALLOWED_AUDIO_EXT.test(file.name);
-    if (!isValidType) {
-      setAudioUploadError("Unsupported format. Please upload MP3, WAV, OGG, M4A, or AAC.");
-      return;
-    }
-
-    if (file.size > MAX_AUDIO_SIZE_BYTES) {
-      setAudioUploadError("Audio file must be 15 MB or smaller.");
-      return;
-    }
-
-    try {
-      setIsUploadingAudio(true);
-      let resolvedUrl: string;
-      if (onAudioUpload) {
-        resolvedUrl = await onAudioUpload(file);
-      } else {
-        resolvedUrl = URL.createObjectURL(file);
-        createdBlobUrlsRef.current.push(resolvedUrl);
-      }
-
-      const cleanLabel = file.name.replace(/\.[^.]+$/, "");
-      updateActiveData((p) => ({
-        ...p,
-        audio: {
-          ...p.audio,
-          enabled: true,
-          sourceType: "upload",
-          fileName: file.name,
-          trackLabel: cleanLabel,
-          audioUrl: resolvedUrl,
-          rightsConfirmedAt: p.audio.rightsConfirmedAt ?? new Date().toISOString(),
-        },
-      }));
-    } catch {
-      setAudioUploadError("Could not process audio file. Please try again.");
-    } finally {
-      setIsUploadingAudio(false);
-    }
-  };
-
-  const handleRemoveCustomAudio = () => {
-    setAudioUploadError(null);
-    updateActiveData((p) => ({
-      ...p,
-      audio: {
-        ...p.audio,
-        sourceType: "preset",
-        fileName: undefined,
-        audioUrl: undefined,
-        trackLabel: DEFAULT_INVITE_DATA[p.eventCategory].audio.trackLabel,
-      },
-    }));
-  };
-
-  return (
+            return (
               <button
                 key={cat.id}
                 type="button"
@@ -397,7 +365,9 @@ export function TemplateStudio({
               >
                 <span>{cat.emoji}</span>
                 <span>{cat.label}</span>
-                <span className="rounded-full bg-black/5 px-1.5 py-0.5 text-[10px]">5</span>
+                <span className="rounded-full bg-black/5 px-1.5 py-0.5 text-[10px]">
+                  {getTemplatesMetadataByCategory(cat.id).length}
+                </span>
               </button>
             );
           })}
@@ -408,7 +378,7 @@ export function TemplateStudio({
         <aside className="flex flex-col gap-3 rounded-2xl border border-[#EDE8E1] bg-white p-3.5 lg:col-span-3 lg:max-h-[calc(100vh-148px)] lg:overflow-y-auto">
           <div className="relative">
             <label htmlFor="studio-template-search" className="sr-only">
-              Search 40 templates
+              Search 52 templates
             </label>
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#A09B9D]" />
             <input
@@ -418,7 +388,7 @@ export function TemplateStudio({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-              placeholder="Search 40 templates..."
+              placeholder="Search 52 templates..."
               className="w-full rounded-xl border border-[#EDE8E1] bg-[#FAF8F5] py-2 pr-8 pl-9 text-xs outline-none focus:border-[#C4622D]"
             />
             {searchQuery && (
@@ -436,80 +406,11 @@ export function TemplateStudio({
           <div className="space-y-2.5">
             {visibleTemplates.map((tpl) => {
               const isSelected = tpl.id === selectedTemplate.id;
-              const handleAudioFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-
-    setAudioUploadError(null);
-    if (!activeData.audio.rightsConfirmed) {
-      setAudioUploadError("Please confirm music rights & licensing before uploading.");
-      return;
-    }
-
-    const isValidType = file.type.startsWith("audio/") || ALLOWED_AUDIO_EXT.test(file.name);
-    if (!isValidType) {
-      setAudioUploadError("Unsupported format. Please upload MP3, WAV, OGG, M4A, or AAC.");
-      return;
-    }
-
-    if (file.size > MAX_AUDIO_SIZE_BYTES) {
-      setAudioUploadError("Audio file must be 15 MB or smaller.");
-      return;
-    }
-
-    try {
-      setIsUploadingAudio(true);
-      let resolvedUrl: string;
-      if (onAudioUpload) {
-        resolvedUrl = await onAudioUpload(file);
-      } else {
-        resolvedUrl = URL.createObjectURL(file);
-        createdBlobUrlsRef.current.push(resolvedUrl);
-      }
-
-      const cleanLabel = file.name.replace(/\.[^.]+$/, "");
-      updateActiveData((p) => ({
-        ...p,
-        audio: {
-          ...p.audio,
-          enabled: true,
-          sourceType: "upload",
-          fileName: file.name,
-          trackLabel: cleanLabel,
-          audioUrl: resolvedUrl,
-          rightsConfirmedAt: p.audio.rightsConfirmedAt ?? new Date().toISOString(),
-        },
-      }));
-    } catch {
-      setAudioUploadError("Could not process audio file. Please try again.");
-    } finally {
-      setIsUploadingAudio(false);
-    }
-  };
-
-  const handleRemoveCustomAudio = () => {
-    setAudioUploadError(null);
-    updateActiveData((p) => ({
-      ...p,
-      audio: {
-        ...p.audio,
-        sourceType: "preset",
-        fileName: undefined,
-        audioUrl: undefined,
-        trackLabel: DEFAULT_INVITE_DATA[p.eventCategory].audio.trackLabel,
-      },
-    }));
-  };
-
-  return (
+              return (
                 <button
                   key={tpl.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedId(tpl.id);
-                    setLiveRevealMode(false);
-                  }}
+                  onClick={() => applyTemplateSelection(tpl)}
                   className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-all ${
                     isSelected
                       ? "border-[#C4622D] bg-[#C4622D]/[0.04] ring-1 ring-[#C4622D]"
@@ -687,22 +588,101 @@ export function TemplateStudio({
                     id="editor-reveal-override"
                     name="revealOverride"
                     value={revealOverride}
-                    onChange={(e) =>
-                      setRevealOverride(e.target.value as RevealStyle | "default")
-                    }
+                    onChange={(e) => {
+                      const next = e.target.value as RevealStyle | "default";
+                      setRevealOverride(next);
+                      if (next === "video") {
+                        updateActiveData((p) => ({
+                          ...p,
+                          openingVideo: {
+                            enabled: true,
+                            videoId: p.openingVideo?.videoId || DEFAULT_OPENING_VIDEO_ID,
+                          },
+                        }));
+                        handleReplayReveal();
+                      } else if (next !== "default") {
+                        updateActiveData((p) => ({
+                          ...p,
+                          openingVideo: p.openingVideo
+                            ? { ...p.openingVideo, enabled: false }
+                            : undefined,
+                        }));
+                      }
+                    }}
                     className="w-full rounded-xl border border-[#EDE8E1] bg-white px-3 py-2 text-xs"
                   >
                     <option value="default">
                       Template Default ({selectedTemplate.revealStyle})
                     </option>
-                    <option value="wax-seal">Wax Seal Envelope</option>
-                    <option value="curtain">Royal Velvet Curtain</option>
-                    <option value="sliding-doors">Palace Sliding Doors</option>
-                    <option value="ribbon">Silk Ribbon</option>
-                    <option value="spotlight">Theatrical Spotlight</option>
-                    <option value="none">Instant Open (No Curtain)</option>
+                    <option value="video">
+                      Cinematic Video Envelope ({OPENING_VIDEO_PRESETS.length} Styles)
+                    </option>
+                    <option value="none">Instant Open (No Intro)</option>
                   </select>
                 </div>
+
+                {(revealOverride === "video" || activeData.openingVideo?.enabled) && (
+                  <div className="space-y-2 rounded-xl border border-[#EDE8E1] bg-[#FAF8F5] p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] font-bold tracking-wider text-[#1A1A2E] uppercase">
+                        Choose Opening Video ({OPENING_VIDEO_PRESETS.length})
+                      </span>
+                      <span className="rounded-full bg-[#C4622D]/10 px-2 py-0.5 text-[9.5px] font-semibold text-[#C4622D]">
+                        Dynamic Overlay
+                      </span>
+                    </div>
+                    <div className="grid max-h-[340px] grid-cols-2 gap-2 overflow-y-auto pr-1">
+                      {OPENING_VIDEO_PRESETS.map((preset) => {
+                        const isSelected =
+                          (activeData.openingVideo?.videoId || DEFAULT_OPENING_VIDEO_ID) ===
+                          preset.id;
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => {
+                              setRevealOverride("video");
+                              updateActiveData((p) => ({
+                                ...p,
+                                openingVideo: { enabled: true, videoId: preset.id },
+                              }));
+                              handleReplayReveal();
+                            }}
+                            className={`group cursor-pointer overflow-hidden rounded-lg border text-left transition ${
+                              isSelected
+                                ? "border-[#C4622D] bg-white ring-1 ring-[#C4622D]"
+                                : "border-[#EDE8E1] bg-white hover:border-[#C4622D]/50"
+                            }`}
+                          >
+                            <div className="relative h-20 w-full overflow-hidden bg-[#1A1A2E]">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={preset.endFrameUrl}
+                                alt={preset.label}
+                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                              />
+                              {isSelected && (
+                                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#C4622D] text-white">
+                                  <Check className="h-2.5 w-2.5" />
+                                </span>
+                              )}
+                            </div>
+                            <div className="p-1.5">
+                              <p className="truncate text-[10px] font-semibold text-[#1A1A2E]">
+                                {preset.label}
+                              </p>
+                              {preset.note && (
+                                <p className="truncate text-[8.5px] text-[#8B6B5C]">
+                                  {preset.note}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </>
             )}
 
@@ -1056,7 +1036,9 @@ export function TemplateStudio({
                   htmlFor="editor-gallery-enabled"
                   className="flex items-center justify-between rounded-xl border border-[#EDE8E1] p-3 text-xs font-semibold"
                 >
-                  <span>Show Yaadein Live Gallery & QR Pass</span>
+                  <span className="font-semibold">
+                    Include Yaadein Live Photo Gallery & QR Pass (Optional Add-On)
+                  </span>
                   <input
                     id="editor-gallery-enabled"
                     name="yaadeinGalleryEnabled"
@@ -1070,6 +1052,8 @@ export function TemplateStudio({
                     }
                   />
                 </label>
+                {activeData.yaadeinGallery.enabled && (
+                  <>
                 <div>
                   <InputLabel htmlFor="editor-gallery-slug" label="Yaadein Event Slug (/e/[slug])" />
                   <input
@@ -1103,6 +1087,8 @@ export function TemplateStudio({
                     className="w-full rounded-xl border border-[#EDE8E1] px-3 py-2 text-xs font-mono"
                   />
                 </div>
+                  </>
+                )}
                 <label
                   htmlFor="editor-audio-enabled"
                   className="flex items-center justify-between rounded-xl border border-[#EDE8E1] p-3 text-xs font-semibold"

@@ -90,7 +90,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "aarav-meher-jaipur",
       ctaLabel: "Open Yaadein Live Photo Wall",
       subtitle: "Upload candid clicks & find your portraits instantly with AI Face Search",
@@ -177,7 +177,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "rhea-kabir-engagement",
       ctaLabel: "Share Engagement Moments on Yaadein",
       subtitle: "Scan or tap to view the live engagement photo stream",
@@ -256,7 +256,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: false,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "zoya-dirty-thirty",
       ctaLabel: "Drop Party Pics in Yaadein",
       subtitle: "No blurry WhatsApp forwards — full-res gallery & AI face finder",
@@ -341,7 +341,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "ananya-class-of-2027",
       ctaLabel: "Upload Convocation Photos to Yaadein",
       subtitle: "Shared family & batchmate gallery with instant portrait matching",
@@ -426,7 +426,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "aether-summit-2027",
       ctaLabel: "Access Speaker & Event Photo Vault",
       subtitle: "Get your stage & networking headshots automatically via Yaadein AI",
@@ -506,7 +506,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "sunita-rajesh-25",
       ctaLabel: "Share Memory Archive on Yaadein",
       subtitle: "Upload throwback photos & tonight's celebrations in one album",
@@ -586,7 +586,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: false,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "baby-sengupta-shower",
       ctaLabel: "Share Baby Shower Snaps on Yaadein",
       subtitle: "Collect every candid smile for Baby Sengupta's keepsake album",
@@ -665,7 +665,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       allowPerEventSelection: true,
     },
     yaadeinGallery: {
-      enabled: true,
+      enabled: false,
       eventSlug: "sharma-griha-pravesh",
       ctaLabel: "Share Housewarming Memories on Yaadein",
       subtitle: "Capture our very first evening in Villa 14 together",

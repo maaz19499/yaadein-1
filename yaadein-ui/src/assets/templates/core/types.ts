@@ -16,6 +16,7 @@ export type RevealStyle =
   | "sliding-doors"
   | "ribbon"
   | "spotlight"
+  | "video"
   | "none";
 
 export type TemplateTier = "signature" | "atelier" | "royal";
@@ -56,6 +57,9 @@ export interface InviteData {
   primaryDateISO: string;
   displayDate: string;
   displayTime: string;
+  displayDay?: string;
+  displayDayNumber?: string;
+  displayMonthYear?: string;
   lunarOrSubDate?: string;
   venue: {
     name: string;
@@ -100,6 +104,10 @@ export interface InviteData {
     fileName?: string;
     rightsConfirmed?: boolean;
     rightsConfirmedAt?: string;
+  };
+  openingVideo?: {
+    enabled: boolean;
+    videoId?: string;
   };
   closing: {
     heading: string;

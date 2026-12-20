@@ -18,13 +18,17 @@ const spec: TemplateStyleSpec = {
   displayFontClass: "font-serif-cormorant",
   scriptFontClass: "font-script-vibes",
   bodyFontClass: "font-sans-jakarta",
-  heroVariant: "celestial-crest",
+  heroVariant: "illustrated-poster",
   ornament: "celestial",
   countdownVariant: "pill-luxe",
   itineraryLayout: "cards",
   swatchShape: "circle",
+  scriptHeadline: true,
+  frameBorder: "double",
   paperTexture: true,
-  frameBorder: "single",
+  illustrationUrl: "/assets/templates/illustrations/baby-cloud-storybook.jpg",
+  posterScrim:
+    "radial-gradient(ellipse at center, rgba(250,247,242,0.78) 0%, rgba(250,247,242,0.4) 52%, transparent 80%)",
 };
 
 export function CloudCashmereNeutral(props: TemplateProps) {

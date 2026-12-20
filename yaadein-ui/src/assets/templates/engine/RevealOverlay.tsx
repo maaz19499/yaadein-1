@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Play, Sparkles } from "lucide-react";
 import type { RevealStyle } from "../core/types";
+import { getOpeningVideoById } from "../core/openingVideos";
 import { HangingLanterns } from "./Motifs";
 
 export interface RevealOverlayProps {
@@ -10,6 +12,10 @@ export interface RevealOverlayProps {
   headline: string;
   eyebrow?: string;
   monogram?: string;
+  displayDate?: string;
+  displayTime?: string;
+  photoUrl?: string;
+  openingVideoId?: string;
   bgColor?: string;
   accentColor?: string;
   textColor?: string;
@@ -19,11 +25,17 @@ export interface RevealOverlayProps {
   children: React.ReactNode;
 }
 
+type VideoPhase = "idle" | "playing" | "frozen";
+
 export function RevealOverlay({
   styleType,
   headline,
   eyebrow = "THE INVITATION",
   monogram = "✦",
+  displayDate,
+  displayTime,
+  photoUrl,
+  openingVideoId,
   bgColor = "#0C2920",
   accentColor = "#D4A853",
   textColor = "#FBF7EF",
@@ -33,10 +45,35 @@ export function RevealOverlay({
   children,
 }: RevealOverlayProps) {
   const [opened, setOpened] = useState(styleType === "none" || autoSkipInEdit);
+  const [videoPhase, setVideoPhase] = useState<VideoPhase>("idle");
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const videoPreset = styleType === "video" ? getOpeningVideoById(openingVideoId) : null;
 
   const handleOpen = () => {
     setOpened(true);
     onUnveil?.();
+  };
+
+  const handleStartVideo = () => {
+    setVideoPhase("playing");
+    const el = videoRef.current;
+    if (el) {
+      el.currentTime = 0;
+      const playPromise = el.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          // If playback is blocked/fails, jump smoothly to the frozen blank frame + dynamic overlay
+          setVideoPhase("frozen");
+        });
+      }
+    }
+  };
+
+  const handleSkipVideo = () => {
+    const el = videoRef.current;
+    if (el) el.pause();
+    setVideoPhase("frozen");
   };
 
   return (
@@ -44,7 +81,226 @@ export function RevealOverlay({
       <div>{children}</div>
 
       <AnimatePresence>
-        {!opened && (
+        {!opened && styleType === "video" && videoPreset && (
+          <motion.div
+            key={`reveal-video-${videoPreset.id}`}
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#120E10]"
+          >
+            {/* Soft blurred ambient background matching the video poster */}
+            <div
+              className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-35 blur-2xl"
+              style={{ backgroundImage: `url(${videoPreset.posterUrl})` }}
+              aria-hidden="true"
+            />
+
+            {/* Centered 9:16 stage so slot percentages align identically on mobile & desktop */}
+            <div className="relative h-full w-auto max-w-full aspect-[9/16] overflow-hidden shadow-2xl">
+              {/* Underlying trimmed video */}
+              <video
+                ref={videoRef}
+                src={videoPreset.videoUrl}
+                poster={videoPreset.posterUrl}
+                playsInline
+                muted
+                preload="metadata"
+                onEnded={() => setVideoPhase("frozen")}
+                onError={() => setVideoPhase("frozen")}
+                className="h-full w-full object-cover"
+              />
+
+              {/* Crisp static first-frame poster while idle */}
+              {videoPhase === "idle" && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={videoPreset.posterUrl}
+                  alt={videoPreset.label}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+
+              {/* Crisp static end-frame when frozen so typography rests cleanly */}
+              {videoPhase === "frozen" && (
+                <motion.img
+                  src={videoPreset.endFrameUrl}
+                  alt=""
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.35 }}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+
+              {/* Phase 1: Idle — Tap to Open */}
+              <AnimatePresence>
+                {videoPhase === "idle" && (
+                  <motion.div
+                    key="video-idle-overlay"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.3 } }}
+                    className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+                    style={{
+                      background: videoPreset.darkBackdrop
+                        ? "radial-gradient(circle at center, rgba(16,6,8,0.42) 0%, rgba(16,6,8,0.68) 100%)"
+                        : "radial-gradient(circle at center, rgba(255,252,248,0.12) 0%, rgba(28,18,22,0.42) 100%)",
+                    }}
+                  >
+                    <p
+                      className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase drop-shadow"
+                      style={{ color: "#FFFDF9" }}
+                    >
+                      {eyebrow}
+                    </p>
+                    <h2
+                      className="font-script-vibes mt-2 max-w-[85%] text-4xl leading-tight drop-shadow-lg sm:text-5xl"
+                      style={{ color: "#FFFFFF" }}
+                    >
+                      {headline}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={handleStartVideo}
+                      className="mt-7 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 px-6 py-3 text-[11px] font-semibold tracking-[0.2em] uppercase shadow-xl backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+                      style={{
+                        backgroundColor: videoPreset.ctaBg,
+                        color: videoPreset.ctaText,
+                      }}
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Tap to Open
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Phase 2: Playing — Subtle Skip Button */}
+              {videoPhase === "playing" && (
+                <button
+                  type="button"
+                  onClick={handleSkipVideo}
+                  className="absolute top-4 right-4 z-20 cursor-pointer rounded-full bg-black/45 px-3.5 py-1.5 text-[10px] font-semibold tracking-[0.18em] text-white uppercase backdrop-blur-md transition hover:bg-black/65"
+                >
+                  Skip ›
+                </button>
+              )}
+
+              {/* Phase 3: Frozen Final Blank Frame + Dynamic React Overlay */}
+              <AnimatePresence>
+                {videoPhase === "frozen" && (
+                  <motion.div
+                    key="video-frozen-overlay"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 z-10"
+                  >
+                    {/* Soft dark scrim for dark dramatic videos */}
+                    {videoPreset.darkBackdrop && (
+                      <div
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, rgba(16,6,8,0.62) 0%, rgba(16,6,8,0.18) 52%, rgba(16,6,8,0.52) 100%)",
+                        }}
+                      />
+                    )}
+
+                    {/* Optional Circular Monogram / Couple Photo Wreath Cutout */}
+                    {videoPreset.circleSlot && (
+                      <motion.div
+                        initial={{ scale: 0.88, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                        className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full flex items-center justify-center"
+                        style={{
+                          top: `${videoPreset.circleSlot.topPct}%`,
+                          width: `${videoPreset.circleSlot.sizePct}%`,
+                          aspectRatio: "1 / 1",
+                        }}
+                      >
+                        {videoPreset.circleSlot.mode === "photo-or-monogram" && photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={photoUrl}
+                            alt={headline}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span
+                            className="font-script-vibes text-center text-2xl leading-none font-normal sm:text-3xl"
+                            style={{ color: videoPreset.inkColor }}
+                          >
+                            {monogram}
+                          </span>
+                        )}
+                      </motion.div>
+                    )}
+
+                    {/* Dynamic Names, Eyebrow, Date & Enter Button positioned on the blank card */}
+                    <motion.div
+                      initial={{ y: 12, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.25, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center text-center"
+                      style={{
+                        top: `${videoPreset.textSlot.topPct}%`,
+                        width: `${videoPreset.textSlot.widthPct}%`,
+                      }}
+                    >
+                      <p
+                        className="font-sans-montserrat text-[8.5px] font-semibold leading-snug tracking-[0.2em] uppercase"
+                        style={{ color: videoPreset.mutedColor }}
+                      >
+                        {eyebrow}
+                      </p>
+                      <h2
+                        className="font-script-vibes mt-1.5 break-words text-[34px] leading-[1.08] font-normal sm:text-4xl"
+                        style={{ color: videoPreset.inkColor }}
+                      >
+                        {headline}
+                      </h2>
+                      {(displayDate || displayTime) && (
+                        <p
+                          className="font-serif-cormorant mt-2 text-[11px] font-semibold tracking-[0.14em] uppercase"
+                          style={{ color: videoPreset.accentColor }}
+                        >
+                          {displayDate}
+                          {displayDate && displayTime ? " • " : ""}
+                          {displayTime}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleOpen}
+                        className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-[9.5px] font-semibold tracking-[0.18em] uppercase shadow-lg transition-transform hover:scale-105 active:scale-95"
+                        style={{
+                          backgroundColor: videoPreset.ctaBg,
+                          color: videoPreset.ctaText,
+                        }}
+                      >
+                        <Sparkles className="h-3 w-3" />
+                        Enter Invitation
+                      </button>
+                    </motion.div>
+
+                    {/* Replay option in corner */}
+                    <button
+                      type="button"
+                      onClick={handleStartVideo}
+                      className="absolute top-3 left-3 z-20 cursor-pointer rounded-full bg-black/35 px-3 py-1 text-[9.5px] font-semibold tracking-[0.14em] text-white uppercase backdrop-blur-sm transition hover:bg-black/55"
+                    >
+                      ↻ Replay
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        )}
+
+        {!opened && styleType !== "video" && (
           <motion.div
             key="reveal-curtain"
             initial={{ opacity: 1 }}
