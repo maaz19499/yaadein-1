@@ -56,6 +56,9 @@ export interface InviteData {
   primaryDateISO: string;
   displayDate: string;
   displayTime: string;
+  displayDay?: string;
+  displayDayNumber?: string;
+  displayMonthYear?: string;
   lunarOrSubDate?: string;
   venue: {
     name: string;

@@ -5,7 +5,13 @@ import type { TemplateLoader } from "../core/types";
  * Adding a new template only requires adding 1 metadata entry and 1 loader line.
  */
 export const TEMPLATE_LOADERS: Record<string, TemplateLoader> = {
-  // Wedding
+  // Wedding (Cultural Illustrated + Couture)
+  "wedding-muslim-nikah": () => import("../categories/wedding/MuslimNikahSilk"),
+  "wedding-marwari-mehendi": () => import("../categories/wedding/MarwariUmbrellaMehendi"),
+  "wedding-hindu-phere": () => import("../categories/wedding/HinduMandapPhere"),
+  "wedding-christian-chapel": () => import("../categories/wedding/ChristianChapelFlorals"),
+  "wedding-jain-heritage": () => import("../categories/wedding/JainAhimsaHeritage"),
+  "wedding-sikh-anand-karaj": () => import("../categories/wedding/SikhAnandKarajRoyal"),
   "wedding-emerald-jharokha": () => import("../categories/wedding/EmeraldJharokhaRoyal"),
   "wedding-burgundy-wax-seal": () => import("../categories/wedding/BurgundyWaxSealRomance"),
   "wedding-udaipur-palace": () => import("../categories/wedding/UdaipurPalaceTerracotta"),
@@ -19,7 +25,11 @@ export const TEMPLATE_LOADERS: Record<string, TemplateLoader> = {
   "engagement-art-deco-gatsby": () => import("../categories/engagement/ArtDecoGatsbyGold"),
   "engagement-minimalist-parchment": () => import("../categories/engagement/MinimalistParchmentSeal"),
 
-  // Birthday
+  // Birthday (Kids Illustrated + Milestone)
+  "birthday-princess-castle": () => import("../categories/birthday/PrincessEnchantedCastle"),
+  "birthday-superhero-comic": () => import("../categories/birthday/SuperheroComicAction"),
+  "birthday-space-galaxy": () => import("../categories/birthday/SpaceGalaxyExplorer"),
+  "birthday-dino-safari": () => import("../categories/birthday/DinoJungleSafari"),
   "birthday-studio-noir": () => import("../categories/birthday/Studio54DiscoNoir"),
   "birthday-pastel-confetti": () => import("../categories/birthday/PastelConfettiAtelier"),
   "birthday-champagne-toast": () => import("../categories/birthday/ChampagneToastSoiree"),

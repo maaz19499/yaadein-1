@@ -18,13 +18,16 @@ const spec: TemplateStyleSpec = {
   displayFontClass: "font-serif-cinzel",
   scriptFontClass: "font-script-vibes",
   bodyFontClass: "font-sans-jakarta",
-  heroVariant: "sacred-mandala",
-  ornament: "mandala",
+  heroVariant: "illustrated-poster",
+  ornament: "none",
   countdownVariant: "royal-boxes",
   itineraryLayout: "timeline",
   swatchShape: "diamond",
-  paperTexture: true,
-  frameBorder: "double",
+  scriptHeadline: true,
+  frameBorder: "none",
+  illustrationUrl: "/assets/templates/illustrations/baby-godh-bharai.jpg",
+  posterScrim:
+    "radial-gradient(ellipse at center, rgba(253,248,238,0.78) 0%, rgba(253,248,238,0.42) 52%, transparent 80%)",
 };
 
 export function MarigoldLotusNamakaran(props: TemplateProps) {
