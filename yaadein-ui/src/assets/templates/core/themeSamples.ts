@@ -6,6 +6,72 @@ import type { InviteData } from "./types";
  * previews authentic (e.g., Nikah vs Hindu Phere vs Christian Chapel vs Princess).
  */
 export const TEMPLATE_SAMPLE_OVERRIDES: Record<string, Partial<InviteData>> = {
+  "wedding-mediterranean-balcony": {
+    eyebrow: "OPENING A NEW CHAPTER TOGETHER",
+    sacredVerse: "",
+    headline: "Elena & Marco",
+    subheadline: "Every tide brings us closer to the coast",
+    hostsLine: "Hosted by The Conti & Moretti Families",
+    primaryDateISO: "2027-05-03T16:30:00+02:00",
+    displayDate: "MAY 3, 2027",
+    displayTime: "4:30 PM",
+    displayDay: "MONDAY",
+    displayDayNumber: "3",
+    displayMonthYear: "MAY, 2027",
+    venue: {
+      name: "Villa Azzurra Terrace",
+      addressLine1: "Via Cristoforo Colombo",
+      addressLine2: "84017 Positano, Italy",
+      city: "Positano, Italy",
+      mapQueryOrUrl: "Positano Amalfi Coast Italy",
+    },
+    dressCode: {
+      title: "Cobalt, Ivory & Lemon Linen",
+      note: "Mediterranean coastal elegance",
+      swatches: ["#1352A2", "#6FA9DC", "#F4DF89", "#8CA592", "#F8F7F2"],
+    },
+    rsvp: {
+      enabled: true,
+      deadlineText: "Please reply by March 20th, 2027",
+      askMealPreference: true,
+      askPlusOne: true,
+      allowPerEventSelection: true,
+    },
+  },
+
+  "wedding-azure-sea-vows": {
+    eyebrow: "WITH JOY IN OUR HEARTS",
+    sacredVerse: "",
+    headline: "Victoria & Leo",
+    subheadline: "Every tide brings us one day closer to Amalfi",
+    hostsLine: "Hosted by The Laurent & Rossi Families",
+    primaryDateISO: "2027-05-03T16:30:00+02:00",
+    displayDate: "MAY 3, 2027",
+    displayTime: "4:30 PM",
+    displayDay: "MONDAY",
+    displayDayNumber: "3",
+    displayMonthYear: "MAY, 2027",
+    venue: {
+      name: "Villa Azzurra",
+      addressLine1: "Via Cristoforo Colombo",
+      addressLine2: "84017 Positano, Italy",
+      city: "Positano, Italy",
+      mapQueryOrUrl: "Positano Amalfi Coast Italy",
+    },
+    dressCode: {
+      title: "Riviera Chic · Mediterranean Summer",
+      note: "Sea-blue, ivory, lemon, and breathable sage linen",
+      swatches: ["#3D6C94", "#A9C6DB", "#F4DF89", "#8CA592", "#F7F4EE"],
+    },
+    rsvp: {
+      enabled: true,
+      deadlineText: "Please reply by March 20th, 2027",
+      askMealPreference: true,
+      askPlusOne: true,
+      allowPerEventSelection: true,
+    },
+  },
+
   "wedding-muslim-nikah": {
     eyebrow: "WITH THE BLESSINGS OF ALLAH, WE JOYFULLY INVITE YOU TO THE NIKAH CEREMONY OF",
     sacredVerse: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",

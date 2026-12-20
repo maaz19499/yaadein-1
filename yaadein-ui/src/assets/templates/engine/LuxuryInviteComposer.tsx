@@ -156,38 +156,56 @@ export function LuxuryInviteComposer({
         }`}
         style={{ backgroundColor: spec.bgColor, color: spec.textColor }}
       >
-        {!isIllustratedPoster && spec.ornament === "lanterns" && (
-          <HangingLanterns color={spec.accentColor} />
+        {/* Continuous full-page illustrated backdrop so the theme never drops off when scrolling */}
+        {isIllustratedPoster && spec.illustrationUrl && (
+          <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+            <div
+              className="absolute inset-0 bg-repeat-y bg-top"
+              style={{
+                backgroundImage: `url(${spec.illustrationUrl})`,
+                backgroundSize: isForcedMobile ? "100% auto" : "min(100%, 720px) auto",
+                opacity: 0.42,
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(180deg, transparent 0%, ${spec.bgColor}99 42%, ${spec.bgColor}B8 70%, ${spec.bgColor}99 100%)`,
+              }}
+            />
+          </div>
         )}
-        {!isIllustratedPoster && spec.ornament === "art-deco" && (
-          <ArtDecoCorners color={spec.accentColor} />
-        )}
-        {!isIllustratedPoster && spec.ornament === "celestial" && (
-          <CelestialStarsSvg color={spec.accentColor} />
-        )}
-        {!isIllustratedPoster && spec.ornament === "botanical" && (
+
+        {spec.ornament === "lanterns" && <HangingLanterns color={spec.accentColor} />}
+        {spec.ornament === "art-deco" && <ArtDecoCorners color={spec.accentColor} />}
+        {spec.ornament === "celestial" && <CelestialStarsSvg color={spec.accentColor} />}
+        {spec.ornament === "botanical" && (
           <>
             <BotanicalSprigSvg
               color={spec.accentColor}
-              className="pointer-events-none absolute top-0 left-0 h-32 w-32 opacity-75 sm:h-44 sm:w-44"
+              className="pointer-events-none absolute top-0 left-0 z-[1] h-32 w-32 opacity-65 sm:h-44 sm:w-44"
             />
             <BotanicalSprigSvg
               color={spec.accentColor}
               flip
-              className="pointer-events-none absolute right-0 bottom-0 h-32 w-32 opacity-75 sm:h-44 sm:w-44"
+              className="pointer-events-none absolute right-0 bottom-0 z-[1] h-36 w-36 opacity-70 sm:h-48 sm:w-48"
+            />
+            <BotanicalSprigSvg
+              color={spec.accentColor}
+              className="pointer-events-none absolute bottom-0 left-0 z-[1] h-32 w-32 -scale-x-100 opacity-55 sm:h-44 sm:w-44"
             />
           </>
         )}
 
-        {!isIllustratedPoster && spec.frameBorder !== "none" && (
+        {spec.frameBorder !== "none" && (
           <div
-            className="pointer-events-none absolute inset-3 rounded-xl border sm:inset-5"
-            style={{ borderColor: `${spec.accentColor}40` }}
+            className="pointer-events-none absolute inset-2.5 z-[1] rounded-2xl border sm:inset-5"
+            style={{ borderColor: `${spec.accentColor}55` }}
           >
             {spec.frameBorder === "double" && (
               <div
-                className="absolute inset-1.5 rounded-lg border"
-                style={{ borderColor: `${spec.accentColor}25` }}
+                className="absolute inset-1.5 rounded-xl border"
+                style={{ borderColor: `${spec.accentColor}30` }}
               />
             )}
           </div>
@@ -558,12 +576,27 @@ export function LuxuryInviteComposer({
 
           <section className="mt-12 text-center">
             <div
-              className="rounded-2xl border p-6 sm:p-9"
+              className="relative overflow-hidden rounded-2xl border p-6 shadow-md backdrop-blur-[2px] sm:p-9"
               style={{
-                backgroundColor: spec.secondaryBg || spec.surfaceColor,
+                backgroundColor: isIllustratedPoster
+                  ? "rgba(255, 253, 249, 0.88)"
+                  : spec.secondaryBg || spec.surfaceColor,
                 borderColor: spec.borderColor,
               }}
             >
+              {isIllustratedPoster && spec.ornament === "mandala" && (
+                <LotusMandalaSvg
+                  color={spec.accentColor}
+                  size={44}
+                  className="mx-auto mb-3 opacity-85"
+                />
+              )}
+              {isIllustratedPoster && spec.ornament === "botanical" && (
+                <BotanicalSprigSvg
+                  color={spec.accentColor}
+                  className="pointer-events-none absolute -top-2 -right-2 h-24 w-24 opacity-35"
+                />
+              )}
               <p
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.25em] uppercase"
                 style={{ color: spec.accentColor }}
@@ -616,6 +649,7 @@ export function LuxuryInviteComposer({
           {data.itinerary.length > 0 && (
             <section className="mt-12">
               <div className="mb-6 text-center">
+                {isIllustratedPoster && <HairlineDivider color={spec.accentColor} className="mb-3" />}
                 <p
                   className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                   style={{ color: spec.accentColor }}
@@ -704,7 +738,24 @@ export function LuxuryInviteComposer({
             </section>
           )}
 
-          <footer className="mt-14 text-center">
+          <footer
+            className={`mt-14 text-center ${
+              isIllustratedPoster
+                ? "relative overflow-hidden rounded-2xl border px-6 py-10 shadow-md backdrop-blur-[2px]"
+                : ""
+            }`}
+            style={
+              isIllustratedPoster
+                ? {
+                    backgroundColor: "rgba(255, 253, 249, 0.88)",
+                    borderColor: spec.borderColor,
+                  }
+                : undefined
+            }
+          >
+            {isIllustratedPoster && spec.ornament === "mandala" && (
+              <LotusMandalaSvg color={spec.accentColor} size={52} className="mx-auto mb-3 opacity-85" />
+            )}
             <HairlineDivider color={spec.accentColor} className="mb-6" />
             <h3 className={`${spec.displayFontClass} text-3xl font-medium sm:text-4xl`}>
               {data.closing.heading}

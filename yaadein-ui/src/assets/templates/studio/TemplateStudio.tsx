@@ -277,7 +277,7 @@ export function TemplateStudio({
                 Yaadein Invite Studio
               </h1>
               <p className="text-[11px] text-[#6B6567]">
-                50 Couture & Illustrated Templates · Standalone + Yaadein Ready
+                52 Couture, Illustrated & Cinematic Templates · Standalone + Yaadein Ready
               </p>
             </div>
           </div>
@@ -377,7 +377,7 @@ export function TemplateStudio({
         <aside className="flex flex-col gap-3 rounded-2xl border border-[#EDE8E1] bg-white p-3.5 lg:col-span-3 lg:max-h-[calc(100vh-148px)] lg:overflow-y-auto">
           <div className="relative">
             <label htmlFor="studio-template-search" className="sr-only">
-              Search 50 templates
+              Search 52 templates
             </label>
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#A09B9D]" />
             <input
@@ -387,7 +387,7 @@ export function TemplateStudio({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-              placeholder="Search 50 templates..."
+              placeholder="Search 52 templates..."
               className="w-full rounded-xl border border-[#EDE8E1] bg-[#FAF8F5] py-2 pr-8 pl-9 text-xs outline-none focus:border-[#C4622D]"
             />
             {searchQuery && (

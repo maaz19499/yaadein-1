@@ -1,7 +1,35 @@
 import type { TemplateMetadata } from "../core/types";
 
 export const TEMPLATE_METADATA: TemplateMetadata[] = [
-  // WEDDING — Cultural & Religious Illustrated Suites (6) + Couture Editions (5)
+  // WEDDING — Cinematic Story + Cultural & Religious Illustrated Suites + Couture Editions
+  {
+    id: "wedding-mediterranean-balcony",
+    name: "Mediterranean Balcony Doors",
+    category: "wedding",
+    tier: "royal",
+    priceInr: 3299,
+    priceUsd: 54,
+    tagline: "3D swinging cobalt-blue French balcony doors reveal, Ken Burns coastal couple scene & full cinematic story",
+    aesthetic: "Amalfi Balcony Doors Opening (Cinematic)",
+    revealStyle: "sliding-doors",
+    badge: "3D Door Reveal",
+    palette: { bg: "#E8F1F8", surface: "#FFFFFF", text: "#1D2430", accent: "#1B5EA8", muted: "#516278" },
+    fonts: { display: "Playfair Display", script: "Italianno", body: "Plus Jakarta Sans" },
+  },
+  {
+    id: "wedding-azure-sea-vows",
+    name: "Azure Sea Vows (Cinematic)",
+    category: "wedding",
+    tier: "royal",
+    priceInr: 2999,
+    priceUsd: 49,
+    tagline: "Amalfi Coast chaptered story: watercolor villa, fanned Polaroids, tabbed weekend, stays, FAQ & confetti RSVP",
+    aesthetic: "Mediterranean Cinematic Story (WooowInvites Style)",
+    revealStyle: "spotlight",
+    badge: "Cinematic Story",
+    palette: { bg: "#E8F1F8", surface: "#FFFFFF", text: "#211E24", accent: "#3D6C94", muted: "#546578" },
+    fonts: { display: "Playfair Display", script: "Italianno", body: "Plus Jakarta Sans" },
+  },
   {
     id: "wedding-muslim-nikah",
     name: "Crimson Roses & Silk Nikah",

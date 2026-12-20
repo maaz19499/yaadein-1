@@ -5,7 +5,9 @@ import type { TemplateLoader } from "../core/types";
  * Adding a new template only requires adding 1 metadata entry and 1 loader line.
  */
 export const TEMPLATE_LOADERS: Record<string, TemplateLoader> = {
-  // Wedding (Cultural Illustrated + Couture)
+  // Wedding (Cinematic Story + Cultural Illustrated + Couture)
+  "wedding-mediterranean-balcony": () => import("../categories/wedding/MediterraneanBalconyDoors"),
+  "wedding-azure-sea-vows": () => import("../categories/wedding/AzureSeaVowsCinematic"),
   "wedding-muslim-nikah": () => import("../categories/wedding/MuslimNikahSilk"),
   "wedding-marwari-mehendi": () => import("../categories/wedding/MarwariUmbrellaMehendi"),
   "wedding-hindu-phere": () => import("../categories/wedding/HinduMandapPhere"),
