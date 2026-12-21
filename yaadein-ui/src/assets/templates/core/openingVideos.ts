@@ -30,7 +30,7 @@ export interface OpeningVideoPreset {
   ctaBg: string;
   ctaText: string;
   /** Optional recommended categories for sorting/badges */
-  categories?: EventCategory[] | any;
+  categories?: EventCategory[] ;
   /** Circular monogram / photo wreath cutout coordinates on the final blank frame */
   circleSlot?: VideoCircleSlot;
   /** Text block coordinates centered inside the blank card on the final frame */
@@ -59,7 +59,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "#756682",
     ctaBg: "#6F5480",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "baby-shower", "anniversary"],
+    categories: ["wedding"],
     circleSlot: {
       topPct: 26.5,
       sizePct: 28,
@@ -82,7 +82,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "#8B696C",
     ctaBg: "#A4646A",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary", "baby-shower"],
+    categories: ["wedding"],
     circleSlot: {
       topPct: 28.5,
       sizePct: 33,
@@ -105,7 +105,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "#7D6C56",
     ctaBg: "#8E7042",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     circleSlot: {
       topPct: 35.5,
       sizePct: 32,
@@ -128,7 +128,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "#84673A",
     ctaBg: "#9C732C",
     ctaText: "#FFFDF7",
-    categories: ["wedding", "engagement", "anniversary", "birthday", "other"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 34,
       widthPct: 56,
@@ -146,7 +146,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "#876233",
     ctaBg: "#A46F15",
     ctaText: "#FFFDF7",
-    categories: ["wedding", "engagement"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 33,
       widthPct: 60,
@@ -165,7 +165,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 245, 232, 0.85)",
     ctaBg: "#C99A46",
     ctaText: "#1C0C0E",
-    categories: ["wedding", "anniversary", "engagement"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 16,
       widthPct: 80,
@@ -185,7 +185,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 248, 232, 0.88)",
     ctaBg: "#C9963B",
     ctaText: "#1E120A",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 16,
       widthPct: 82,
@@ -205,7 +205,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 250, 240, 0.88)",
     ctaBg: "#B88C4A",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 15,
       widthPct: 82,
@@ -225,7 +225,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 244, 232, 0.86)",
     ctaBg: "#8B1F2E",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 16,
       widthPct: 80,
@@ -244,7 +244,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 255, 255, 0.82)",
     ctaBg: "#D4B97B",
     ctaText: "#16120E",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 16,
       widthPct: 82,
@@ -263,7 +263,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(248, 240, 255, 0.88)",
     ctaBg: "#845FB3",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "birthday"],
+    categories: ["wedding", "birthday"],
     textSlot: {
       topPct: 14,
       widthPct: 82,
@@ -283,7 +283,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 250, 242, 0.84)",
     ctaBg: "#7D1E2E",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 18,
       widthPct: 80,
@@ -302,7 +302,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 244, 230, 0.85)",
     ctaBg: "#8C1D24",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "birthday", "anniversary", "other"],
+    categories: ["wedding", "birthday"],
     textSlot: {
       topPct: 18,
       widthPct: 80,
@@ -321,8 +321,8 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 246, 234, 0.86)",
     ctaBg: "#9C1C28",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "engagement", "anniversary", "other"],
-    textSlot: {
+    categories: ["wedding"],
+     textSlot: {
       topPct: 18,
       widthPct: 80,
     },
@@ -340,7 +340,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 248, 230, 0.88)",
     ctaBg: "#B6842A",
     ctaText: "#1A1108",
-    categories: ["wedding", "engagement", "anniversary"],
+    categories: ["wedding"],
     textSlot: {
       topPct: 16,
       widthPct: 82,
@@ -360,7 +360,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 248, 238, 0.88)",
     ctaBg: "#6E1D27",
     ctaText: "#FFFFFF",
-    categories: ["birthday", "other"],
+    categories: ["birthday"],
     textSlot: {
       topPct: 16,
       widthPct: 82,
@@ -380,7 +380,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(235, 246, 255, 0.88)",
     ctaBg: "#4B7CA8",
     ctaText: "#FFFFFF",
-    categories: ["birthday", "baby-shower", "other"],
+    categories: ["birthday"],
     textSlot: {
       topPct: 16,
       widthPct: 82,
@@ -400,7 +400,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 244, 246, 0.90)",
     ctaBg: "#B66E7C",
     ctaText: "#FFFFFF",
-    categories: ["birthday", "baby-shower"],
+    categories: ["birthday"],
     textSlot: {
       topPct: 12,
       widthPct: 84,

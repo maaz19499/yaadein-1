@@ -278,8 +278,7 @@ export function TemplateStudio({
                 Yaadein Invite Studio
               </h1>
               <p className="text-[11px] text-[#6B6567]">
-                52 Couture, Illustrated & Cinematic Templates · Standalone + Yaadein Ready
-              </p>
+Cinematic, Illustrated & Couture Templates · Live Content Editor              </p>
             </div>
           </div>
 
@@ -344,7 +343,7 @@ export function TemplateStudio({
               onClick={() => onPublishTemplate?.({ template: selectedTemplate, data: activeData })}
               className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#C4622D] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A8512A]"
             >
-              <span>Use Template · ₹{selectedTemplate.priceInr.toLocaleString("en-IN")}</span>
+              <span>Use Template</span>
             </button>
           </div>
         </div>
@@ -378,7 +377,7 @@ export function TemplateStudio({
         <aside className="flex flex-col gap-3 rounded-2xl border border-[#EDE8E1] bg-white p-3.5 lg:col-span-3 lg:max-h-[calc(100vh-148px)] lg:overflow-y-auto">
           <div className="relative">
             <label htmlFor="studio-template-search" className="sr-only">
-              Search 52 templates
+              Search templates
             </label>
             <Search className="pointer-events-none absolute top-2.5 left-3 h-4 w-4 text-[#A09B9D]" />
             <input
@@ -388,7 +387,7 @@ export function TemplateStudio({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onInput={(e) => setSearchQuery((e.target as HTMLInputElement).value)}
-              placeholder="Search 52 templates..."
+              placeholder="Search templates..."
               className="w-full rounded-xl border border-[#EDE8E1] bg-[#FAF8F5] py-2 pr-8 pl-9 text-xs outline-none focus:border-[#C4622D]"
             />
             {searchQuery && (
@@ -442,10 +441,7 @@ export function TemplateStudio({
 
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-semibold tracking-wider text-[#C4622D] uppercase">
-                      {tpl.tier} · {tpl.revealStyle}
-                    </span>
-                    <span className="text-xs font-bold text-[#1A1A2E]">
-                      ₹{tpl.priceInr} <span className="font-normal text-[#6B6567]">(${tpl.priceUsd})</span>
+                      {tpl.revealStyle}
                     </span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#6B6567]">

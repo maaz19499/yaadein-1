@@ -325,31 +325,5 @@ export const TEMPLATE_SAMPLE_OVERRIDES: Record<string, Partial<InviteData>> = {
       note: "Comfy Play Shoes & Explorer Hats!",
       swatches: ["#3A6B4C", "#D97757", "#E6D5B8", "#1F2937"],
     },
-  },
-
-  "baby-namakaran-lotus": {
-    eyebrow: "SHUBH GODH BHARAI & NAMAKARAN CELEBRATION",
-    sacredVerse: "ॐ भूर्भुवः स्वः · Welcoming Our Little Blessing",
-    headline: "Baby Sengupta",
-    subheadline: "Join us for traditional Godh Bharai blessings, floral cradle rituals & celebratory lunch",
-    hostsLine: "Celebrating Parents-to-Be: Nisha & Dev Sengupta",
-    displayDate: "Saturday, 06 November 2027",
-    displayTime: "11:30 AM – 3:00 PM",
-    displayDay: "SATURDAY",
-    displayDayNumber: "06",
-    displayMonthYear: "NOVEMBER, 2027",
-  },
-
-  "baby-cloud-cashmere": {
-    eyebrow: "SWEET DREAMS & TINY FEET ARE ON THE WAY",
-    sacredVerse: "☁️ Over the Moon for Baby Sengupta ☁️",
-    headline: "Baby Sengupta",
-    subheadline: "Gather with us for warm cashmere wishes, storybook tea & sweet treats",
-    hostsLine: "Hosted with Love for Nisha & Dev",
-    displayDate: "Saturday, 06 November 2027",
-    displayTime: "11:30 AM – 3:00 PM",
-    displayDay: "SATURDAY",
-    displayDayNumber: "06",
-    displayMonthYear: "NOVEMBER, 2027",
-  },
+  }
 };

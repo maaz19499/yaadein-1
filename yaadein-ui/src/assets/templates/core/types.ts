@@ -1,14 +1,7 @@
 import type { ComponentType } from "react";
 
 export type EventCategory =
-  | "wedding"
-  // | "engagement"
-  | "birthday"
-  // | "graduation"
-  // | "corporate"
-  // | "anniversary"
-  // | "baby-shower"
-  // | "other";
+  "wedding"  | "birthday"
 
 export type RevealStyle =
   | "wax-seal"
@@ -18,8 +11,6 @@ export type RevealStyle =
   | "spotlight"
   | "video"
   | "none";
-
-export type TemplateTier = "signature" | "atelier" | "royal";
 
 export interface ItineraryItem {
   id: string;
@@ -138,9 +129,6 @@ export interface TemplateMetadata {
   id: string;
   name: string;
   category: EventCategory;
-  tier: TemplateTier;
-  priceInr: number;
-  priceUsd: number;
   tagline: string;
   aesthetic: string;
   revealStyle: RevealStyle;
