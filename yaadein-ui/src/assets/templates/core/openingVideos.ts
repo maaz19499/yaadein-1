@@ -30,7 +30,7 @@ export interface OpeningVideoPreset {
   ctaBg: string;
   ctaText: string;
   /** Optional recommended categories for sorting/badges */
-  categories?: EventCategory[];
+  categories?: EventCategory[] | any;
   /** Circular monogram / photo wreath cutout coordinates on the final blank frame */
   circleSlot?: VideoCircleSlot;
   /** Text block coordinates centered inside the blank card on the final frame */
@@ -302,7 +302,7 @@ export const OPENING_VIDEO_PRESETS: OpeningVideoPreset[] = [
     mutedColor: "rgba(255, 244, 230, 0.85)",
     ctaBg: "#8C1D24",
     ctaText: "#FFFFFF",
-    categories: ["wedding", "corporate", "birthday", "anniversary", "other"],
+    categories: ["wedding", "birthday", "anniversary", "other"],
     textSlot: {
       topPct: 18,
       widthPct: 80,

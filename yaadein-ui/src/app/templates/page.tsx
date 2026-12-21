@@ -10,9 +10,7 @@ export default function TemplatesShowcasePage() {
       initialCategory="wedding"
       onPublishTemplate={({ template, data }) => {
         toast.success(
-          `Selected "${template.name}" (₹${template.priceInr.toLocaleString(
-            "en-IN"
-          )}) for "${data.headline}"`
+          `Selected "${template.name}" for "${data.headline}"`
         );
       }}
     />

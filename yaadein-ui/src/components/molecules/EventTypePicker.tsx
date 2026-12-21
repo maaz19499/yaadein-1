@@ -12,10 +12,10 @@ export interface EventTypePickerProps {
 const EVENT_TYPES = [
   { label: "Wedding", emoji: "💍" },
   { label: "Birthday", emoji: "🎂" },
-  { label: "Graduation", emoji: "🎓" },
-  { label: "Corporate", emoji: "💼" },
-  { label: "Engagement", emoji: "🎉" },
-  { label: "Other", emoji: "🎊" },
+  // { label: "Graduation", emoji: "🎓" },
+  // { label: "Corporate", emoji: "💼" },
+  // { label: "Engagement", emoji: "🎉" },
+  // { label: "Other", emoji: "🎊" },
 ]
 
 export function EventTypePicker({ value, onChange, className }: EventTypePickerProps) {

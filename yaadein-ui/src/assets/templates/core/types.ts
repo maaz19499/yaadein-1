@@ -2,13 +2,13 @@ import type { ComponentType } from "react";
 
 export type EventCategory =
   | "wedding"
-  | "engagement"
+  // | "engagement"
   | "birthday"
-  | "graduation"
-  | "corporate"
-  | "anniversary"
-  | "baby-shower"
-  | "other";
+  // | "graduation"
+  // | "corporate"
+  // | "anniversary"
+  // | "baby-shower"
+  // | "other";
 
 export type RevealStyle =
   | "wax-seal"
