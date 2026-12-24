@@ -6,9 +6,11 @@ import { Sparkles } from "lucide-react";
 import type { InviteData, RevealStyle, RsvpSubmission } from "../core/types";
 import { RevealOverlay } from "./RevealOverlay";
 import { CountdownTimer } from "./CountdownTimer";
-import { InteractiveRsvp, ShareInviteButton } from "./InteractiveRsvp";
+import { ShareInviteButton } from "./ShareInviteButton";
+import { WhatsAppRsvp } from "./WhatsAppRsvp";
 import { AudioPlayerPill } from "./AudioPlayerPill";
 import { YaadeinGalleryBridge } from "./YaadeinGalleryBridge";
+import { PortraitPlaceholder } from "./PortraitPlaceholder";
 import { DressCodeBlock, ItineraryTimeline, VenueConciergeBlock } from "./LuxurySections";
 import {
   ArtDecoCorners,
@@ -103,7 +105,6 @@ export function LuxuryInviteComposer({
   mode = "live",
   viewportMode,
   revealOverride,
-  onRsvpSubmit,
   onFieldSelect,
   headerSlot,
   footerSlot,
@@ -139,6 +140,9 @@ export function LuxuryInviteComposer({
   const ContentWrapper = viewportMode ? "article" : "main";
   const isIllustratedPoster = spec.heroVariant === "illustrated-poster" && Boolean(spec.illustrationUrl);
   const dateCols = parseDateColumns(data);
+    const hasPhoto = Boolean(data.honorees.photoUrl);
+  const showPhotoPlaceholder = !hasPhoto && mode !== "live";
+  const isVogueSplit = spec.heroVariant === "editorial-vogue-split" && (hasPhoto || showPhotoPlaceholder);
 
   return (
     <RevealOverlay
@@ -430,7 +434,7 @@ export function LuxuryInviteComposer({
               </div>
             )}
 
-            {spec.heroVariant === "wax-arched-portrait" && data.honorees.photoUrl && (
+            {spec.heroVariant === "wax-arched-portrait" && (hasPhoto || showPhotoPlaceholder) && (
               <div className="relative my-6">
                 <span
                   className="absolute top-1/2 -left-6 -translate-y-1/2 text-xs"
@@ -442,12 +446,16 @@ export function LuxuryInviteComposer({
                   className="h-72 w-52 overflow-hidden rounded-t-full border-2 p-1.5 shadow-lg sm:h-80 sm:w-60"
                   style={{ borderColor: spec.accentColor }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={data.honorees.photoUrl}
-                    alt={data.headline}
-                    className="h-full w-full rounded-t-full object-cover"
-                  />
+                  {hasPhoto ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={data.honorees.photoUrl}
+                      alt={data.headline}
+                      className="h-full w-full rounded-t-full object-cover"
+                    />
+                  ) : (
+                    <PortraitPlaceholder color={spec.accentColor} className="rounded-t-full" />
+                  )}
                 </div>
                 <span
                   className="absolute top-1/2 -right-6 -translate-y-1/2 text-xs"
@@ -458,7 +466,7 @@ export function LuxuryInviteComposer({
               </div>
             )}
 
-            {spec.heroVariant === "editorial-vogue-split" && data.honorees.photoUrl && (
+            {isVogueSplit && (
               <div
                 className={`my-6 grid w-full items-center gap-6 text-center ${
                   isForcedMobile ? "grid-cols-1" : "sm:grid-cols-12 sm:text-left"
@@ -482,28 +490,38 @@ export function LuxuryInviteComposer({
                     className="aspect-[3/4] overflow-hidden border p-1.5"
                     style={{ borderColor: spec.accentColor }}
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={data.honorees.photoUrl}
-                      alt={data.headline}
-                      className="h-full w-full object-cover grayscale transition-all duration-500 hover:grayscale-0"
-                    />
+                  {hasPhoto ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={data.honorees.photoUrl}
+                        alt={data.headline}
+                        className="h-full w-full object-cover grayscale transition-all duration-500 hover:grayscale-0"
+                      />
+                    ) : (
+                      <PortraitPlaceholder color={spec.accentColor} />
+                    )}
                   </div>
                 </div>
               </div>
             )}
 
-            {spec.heroVariant === "scrapbook-polaroid" && data.honorees.photoUrl && (
+                        {spec.heroVariant === "scrapbook-polaroid" && (hasPhoto || showPhotoPlaceholder) && (
               <div
                 className="my-6 -rotate-2 rounded-sm border bg-white p-3 pb-7 shadow-xl"
                 style={{ borderColor: spec.borderColor }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={data.honorees.photoUrl}
-                  alt={data.headline}
-                  className="h-60 w-56 object-cover sm:h-72 sm:w-64"
-                />
+                {hasPhoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={data.honorees.photoUrl}
+                    alt={data.headline}
+                    className="h-60 w-56 object-cover sm:h-72 sm:w-64"
+                  />
+                ) : (
+                  <div className="h-60 w-56 sm:h-72 sm:w-64">
+                    <PortraitPlaceholder color={spec.accentColor} />
+                  </div>
+                )}
                 <p
                   className="font-script-vibes mt-3 text-center text-2xl"
                   style={{ color: "#1A1A2E" }}
@@ -537,8 +555,7 @@ export function LuxuryInviteComposer({
               </div>
             )}
 
-            {spec.heroVariant !== "editorial-vogue-split" &&
-              spec.heroVariant !== "swiss-monograph" && (
+             {!isVogueSplit && spec.heroVariant !== "swiss-monograph" && (
                 <h1
                   onClick={() => clickField("headline")}
                   className={`${spec.displayFontClass} ${headlineStyleClass} mt-3 text-4xl leading-tight font-semibold sm:text-6xl`}
@@ -547,7 +564,7 @@ export function LuxuryInviteComposer({
                 </h1>
               )}
 
-            {spec.heroVariant !== "editorial-vogue-split" && (
+               {!isVogueSplit && (
               <p
                 onClick={() => clickField("subheadline")}
                 className="mt-3 max-w-xl text-sm leading-relaxed sm:text-base"
@@ -718,7 +735,7 @@ export function LuxuryInviteComposer({
           </section>
 
           <section className="mt-12">
-            <InteractiveRsvp
+            <WhatsAppRsvp
               data={data}
               accentColor={spec.accentColor}
               surfaceColor={spec.surfaceColor}
@@ -726,7 +743,6 @@ export function LuxuryInviteComposer({
               mutedColor={spec.mutedColor}
               borderColor={spec.borderColor}
               darkMode={spec.darkMode}
-              onRsvpSubmit={onRsvpSubmit}
             />
           </section>
 

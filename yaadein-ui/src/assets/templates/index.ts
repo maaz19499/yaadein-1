@@ -12,7 +12,8 @@ export type { DynamicTemplateRendererProps } from "./engine/DynamicTemplateRende
 export { TemplateFontLoader } from "./engine/TemplateFontLoader";
 export { RevealOverlay } from "./engine/RevealOverlay";
 export { CountdownTimer } from "./engine/CountdownTimer";
-export { InteractiveRsvp, ShareInviteButton } from "./engine/InteractiveRsvp";
+export { ShareInviteButton } from "./engine/ShareInviteButton";
+export { WhatsAppRsvp } from "./engine/WhatsAppRsvp";
 export { AudioPlayerPill } from "./engine/AudioPlayerPill";
 export { YaadeinGalleryBridge } from "./engine/YaadeinGalleryBridge";
 

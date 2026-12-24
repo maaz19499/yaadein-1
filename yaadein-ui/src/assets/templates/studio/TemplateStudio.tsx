@@ -998,7 +998,7 @@ Cinematic, Illustrated & Couture Templates · Live Content Editor              <
                   htmlFor="editor-rsvp-enabled"
                   className="flex items-center justify-between rounded-xl border border-[#EDE8E1] p-3 text-xs font-semibold"
                 >
-                  <span>Enable Interactive RSVP</span>
+                  <span>Show WhatsApp RSVP</span>
                   <input
                     id="editor-rsvp-enabled"
                     name="rsvpEnabled"
@@ -1027,6 +1027,27 @@ Cinematic, Illustrated & Couture Templates · Live Content Editor              <
                     }
                     className="w-full rounded-xl border border-[#EDE8E1] px-3 py-2 text-xs"
                   />
+                </div>
+                                <div>
+                  <InputLabel htmlFor="editor-rsvp-whatsapp" label="WhatsApp number for RSVPs" />
+                  <input
+                    id="editor-rsvp-whatsapp"
+                    name="rsvpWhatsapp"
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="+91 98200 11223"
+                    value={activeData.rsvp.whatsappNumber ?? ""}
+                    onChange={(e) =>
+                      updateActiveData((p) => ({
+                        ...p,
+                        rsvp: { ...p.rsvp, whatsappNumber: e.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-[#EDE8E1] px-3 py-2 text-xs"
+                  />
+                  <p className="mt-1 text-[10px] text-[#6B6567]">
+                    Guests tap the button to message this number. The button is hidden until a valid number is entered.
+                  </p>
                 </div>
                 <label
                   htmlFor="editor-gallery-enabled"

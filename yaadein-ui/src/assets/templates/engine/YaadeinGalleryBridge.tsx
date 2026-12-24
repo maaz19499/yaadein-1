@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import Link from "next/link";
 import { Camera, Sparkles } from "lucide-react";
 import type { InviteData } from "../core/types";
+import { getSiteUrl } from "@/lib/site";
 
 export function YaadeinGalleryBridge({
   gallery,
@@ -28,10 +29,7 @@ export function YaadeinGalleryBridge({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const slug = gallery.eventSlug || "celebration";
   const relativeEventPath = `/e/${slug}`;
-  const qrPayload =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${relativeEventPath}`
-      : `https://yaadein.app${relativeEventPath}`;
+   const qrPayload = `${getSiteUrl()}${relativeEventPath}`;
 
   useEffect(() => {
     if (!gallery.enabled || !canvasRef.current) return;
@@ -93,7 +91,7 @@ export function YaadeinGalleryBridge({
             <Camera className="h-3.5 w-3.5" />
             <span>Open Live Gallery</span>
           </Link>
-          {gallery.guestPin && (
+                    {gallery.showPin && gallery.guestPin && (
             <span
               className="rounded-full border px-3 py-1 text-[11px] font-mono font-semibold"
               style={{ borderColor, color: mutedColor }}

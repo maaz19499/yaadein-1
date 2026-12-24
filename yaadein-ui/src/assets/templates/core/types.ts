@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 export type EventCategory =
   "wedding"  | "birthday"
 
+  export type LanguageCode = "en" | "kn" | "ta" | "te" | "ml";
 export type RevealStyle =
   | "wax-seal"
   | "curtain"
@@ -29,8 +30,62 @@ export interface RegistryLink {
   url: string;
 }
 
+export interface StoryEvent {
+  time: string;
+  title: string;
+  description: string;
+}
+
+export interface StoryDay {
+  day: string;
+  events: StoryEvent[];
+}
+
+export interface StoryHotel {
+  name: string;
+  tag: string;
+  description: string;
+  bookingNote?: string;
+}
+
+export interface StoryFaq {
+  question: string;
+  answer: string;
+}
+
+export interface StoryChapters {
+  countdownEyebrow: string;
+  countdownScript: string;
+  countdownQuote: string;
+  whereScript: string;
+  venueBlurb: string;
+  galleryScript: string;
+  galleryQuote: string;
+  scheduleScript: string;
+  dressScript: string;
+  dressSubtitle: string;
+  stayScript: string;
+  giftScript: string;
+  faqScript: string;
+  closingScript: string;
+  closingNote: string;
+}
+
+/** Long-form text used by the cinematic templates. Images are not part of this. */
+export interface StoryContent {
+  scheduleDays: StoryDay[];
+  womenAttire: string;
+  menAttire: string;
+  hotels: StoryHotel[];
+  faqs: StoryFaq[];
+  giftNote: string;
+  directGiftDetails: string;
+  chapters: StoryChapters;
+}
+
 export interface InviteData {
   eventCategory: EventCategory;
+   language: LanguageCode;
   eyebrow: string;
   sacredVerse?: string;
   headline: string;
@@ -44,6 +99,7 @@ export interface InviteData {
     secondarySubtext?: string;
     monogram?: string;
     photoUrl?: string;
+       photoAssetId?: string;
   };
   primaryDateISO: string;
   displayDate: string;
@@ -74,11 +130,7 @@ export interface InviteData {
   rsvp: {
     enabled: boolean;
     deadlineText: string;
-    contactEmail?: string;
     whatsappNumber?: string;
-    askMealPreference?: boolean;
-    askPlusOne?: boolean;
-    allowPerEventSelection?: boolean;
   };
   yaadeinGallery: {
     enabled: boolean;
@@ -86,10 +138,12 @@ export interface InviteData {
     ctaLabel: string;
     subtitle: string;
     guestPin?: string;
+     showPin?: boolean;
   };
   audio: {
     enabled: boolean;
     trackLabel: string;
+     presetId?: string;
     audioUrl?: string;
     sourceType?: "preset" | "upload" | "url";
     fileName?: string;
@@ -100,6 +154,7 @@ export interface InviteData {
     enabled: boolean;
     videoId?: string;
   };
+  story?: StoryContent;
   closing: {
     heading: string;
     note: string;

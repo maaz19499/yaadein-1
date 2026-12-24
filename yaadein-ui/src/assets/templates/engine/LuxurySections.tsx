@@ -1,14 +1,9 @@
 import React from "react";
 import { Calendar, Clock, ExternalLink, Hotel, MapPin } from "lucide-react";
 import type { InviteData } from "../core/types";
+import { buildMapsLink } from "../core/links";
 
-export function buildMapsLink(queryOrUrl: string): string {
-  if (queryOrUrl.startsWith("http://") || queryOrUrl.startsWith("https://")) {
-    return queryOrUrl;
-  }
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(queryOrUrl)}`;
-}
-
+export { buildMapsLink };
 export function DressCodeBlock({
   dressCode,
   accentColor,

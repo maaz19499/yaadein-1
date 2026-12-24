@@ -1,5 +1,5 @@
 import type { InviteData } from "./types";
-
+import { STORY_SAMPLES } from "./storySamples";
 /**
  * Rich cultural, religious, and kids-themed sample copy per template ID.
  * Applied while browsing in Studio until the host edits fields, keeping
@@ -32,11 +32,9 @@ export const TEMPLATE_SAMPLE_OVERRIDES: Record<string, Partial<InviteData>> = {
     },
     rsvp: {
       enabled: true,
-      deadlineText: "Please reply by March 20th, 2027",
-      askMealPreference: true,
-      askPlusOne: true,
-      allowPerEventSelection: true,
+      deadlineText: "Please reply by March 20th, 2027"
     },
+        story: STORY_SAMPLES["wedding-mediterranean-balcony"],
   },
 
   "wedding-azure-sea-vows": {
@@ -65,11 +63,9 @@ export const TEMPLATE_SAMPLE_OVERRIDES: Record<string, Partial<InviteData>> = {
     },
     rsvp: {
       enabled: true,
-      deadlineText: "Please reply by March 20th, 2027",
-      askMealPreference: true,
-      askPlusOne: true,
-      allowPerEventSelection: true,
+      deadlineText: "Please reply by March 20th, 2027"
     },
+    story: STORY_SAMPLES["wedding-azure-sea-vows"],
   },
 
   "wedding-muslim-nikah": {

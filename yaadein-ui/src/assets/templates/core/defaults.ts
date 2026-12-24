@@ -1,9 +1,9 @@
-import type { Event } from "@/types/api/events.types";
 import type { EventCategory, InviteData } from "./types";
 
 export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
   wedding: {
     eventCategory: "wedding",
+    language: "en",
     eyebrow: "TOGETHER WITH THEIR FAMILIES",
     sacredVerse: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
     headline: "Aarav & Meher",
@@ -17,9 +17,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       secondaryName: "Aarav Kapoor",
       secondarySubtext: "S/o Mrs. Nandini & Mr. Vikramaditya Kapoor, Jaipur",
       monogram: "M & A",
-      photoUrl:
-        "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=900&q=80",
-    },
+        },
     primaryDateISO: "2027-11-28T19:00:00+05:30",
     displayDate: "Saturday, 28 November 2027",
     displayTime: "7:00 PM Onwards",
@@ -77,24 +75,20 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       swatches: ["#14362B", "#6A1B2E", "#D4A853", "#F3E7D3"],
     },
     registry: [
-      { label: "Blessings & Honeymoon Fund", url: "https://yaadein.app" },
-      { label: "Charity Endowment", url: "https://yaadein.app" },
+      { label: "Blessings & Honeymoon Fund", url: "https://yaadein.online" },
+      { label: "Charity Endowment", url: "https://yaadein.online" },
     ],
     rsvp: {
       enabled: true,
       deadlineText: "Kindly RSVP by 10 November 2027",
-      contactEmail: "concierge@aaravmeher.in",
-      whatsappNumber: "+91 98200 11223",
-      askMealPreference: true,
-      askPlusOne: true,
-      allowPerEventSelection: true,
+      whatsappNumber: "+91 98200 11223"
     },
     yaadeinGallery: {
       enabled: false,
       eventSlug: "aarav-meher-jaipur",
       ctaLabel: "Open Yaadein Live Photo Wall",
       subtitle: "Upload candid clicks & find your portraits instantly with AI Face Search",
-      guestPin: "2027",
+       showPin: false,
     },
     audio: {
       enabled: true,
@@ -108,6 +102,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
   },
   birthday: {
     eventCategory: "birthday",
+    language: "en",
     eyebrow: "CHAPTER THIRTY · GOLDEN HOUR EDITION",
     sacredVerse: "Good company, louder laughs, late nights",
     headline: "Zoya Turns 30",
@@ -119,9 +114,7 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
       primaryName: "Zoya Merchant",
       primarySubtext: "Celebrating Three Decades of Chaos & Grace",
       monogram: "Z30",
-      photoUrl:
-        "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=900&q=80",
-    },
+        },
     primaryDateISO: "2027-08-14T20:30:00+05:30",
     displayDate: "Saturday, 14 August 2027",
     displayTime: "8:30 PM – 2:00 AM",
@@ -162,17 +155,14 @@ export const DEFAULT_INVITE_DATA: Record<EventCategory, InviteData> = {
     },
     rsvp: {
       enabled: true,
-      deadlineText: "Lock your spot by 08 August",
-      askMealPreference: true,
-      askPlusOne: true,
-      allowPerEventSelection: false,
+      deadlineText: "Lock your spot by 08 August"
     },
     yaadeinGallery: {
       enabled: false,
       eventSlug: "zoya-dirty-thirty",
       ctaLabel: "Drop Party Pics in Yaadein",
       subtitle: "No blurry WhatsApp forwards — full-res gallery & AI face finder",
-      guestPin: "3030",
+       showPin: false,
     },
     audio: {
       enabled: true,
@@ -192,38 +182,4 @@ export function resolveEventCategory(rawType?: string): EventCategory {
   return "wedding"; // need to update this to other later
 }
 
-/**
- * Maps an existing Yaadein Event record into editable InviteData without altering backend schemas.
- */
-export function mapYaadeinEventToInviteData(event: Partial<Event>): InviteData {
-  const category = resolveEventCategory(event.type);
-  const base = DEFAULT_INVITE_DATA[category];
-  const formattedDate = event.date
-    ? new Date(event.date).toLocaleDateString("en-IN", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : base.displayDate;
 
-  return {
-    ...base,
-    headline: event.name || base.headline,
-    primaryDateISO: event.date || base.primaryDateISO,
-    displayDate: formattedDate,
-    honorees: {
-      ...base.honorees,
-      photoUrl: event.coverPhotoUrl || base.honorees.photoUrl,
-    },
-    venue: {
-      ...base.venue,
-      city: event.city || base.venue.city,
-    },
-    yaadeinGallery: {
-      ...base.yaadeinGallery,
-      eventSlug: event.slug || base.yaadeinGallery.eventSlug,
-      guestPin: event.guestPin || base.yaadeinGallery.guestPin,
-    },
-  };
-}

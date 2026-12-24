@@ -15,9 +15,11 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import type { InviteData, RevealStyle, RsvpSubmission } from "../core/types";
+import type { InviteData, RevealStyle, RsvpSubmission, StoryHotel } from "../core/types";
+import { resolveStory } from "../core/story";
+import { formatString, getStrings } from "../core/strings";
 import { CountdownTimer } from "./CountdownTimer";
-import { ShareInviteButton } from "./InteractiveRsvp";
+import { ShareInviteButton } from "./ShareInviteButton";
 import { YaadeinGalleryBridge } from "./YaadeinGalleryBridge";
 import { buildMapsLink } from "./LuxurySections";
 import { BotanicalSprigSvg } from "./Motifs";
@@ -94,55 +96,12 @@ export interface CinematicStorySpec {
   };
 }
 
-type LangCode = "EN" | "IT" | "HI";
-
-const LANG_COPY: Record<
-  LangCode,
-  {
-    tapToOpen: string;
-    forLabel: string;
-    scrollCue: string;
-    getDirections: string;
-    openMaps: string;
-    sendRsvp: string;
-    rsvpHeading: string;
-    attendingYes: string;
-    attendingNo: string;
-  }
-> = {
-  EN: {
-    tapToOpen: "Tap to open",
-    forLabel: "For",
-    scrollCue: "SCROLL FOR MORE DETAILS",
-    getDirections: "Get directions",
-    openMaps: "Open in Google Maps",
-    sendRsvp: "Send RSVP",
-    rsvpHeading: "We can't wait!",
-    attendingYes: "Joyfully accepts",
-    attendingNo: "Regretfully declines",
-  },
-  IT: {
-    tapToOpen: "Tocca per aprire",
-    forLabel: "Per",
-    scrollCue: "SCORRI PER I DETTAGLI",
-    getDirections: "Indicazioni",
-    openMaps: "Apri in Google Maps",
-    sendRsvp: "Invia RSVP",
-    rsvpHeading: "Non vediamo l'ora!",
-    attendingYes: "Accetto con gioia",
-    attendingNo: "Purtroppo non posso",
-  },
-  HI: {
-    tapToOpen: "खोलने के लिए टैप करें",
-    forLabel: "स्नेहिल निमंत्रण",
-    scrollCue: "अधिक विवरण के लिए नीचे स्क्रॉल करें",
-    getDirections: "दिशा-निर्देश",
-    openMaps: "Google Maps में खोलें",
-    sendRsvp: "RSVP भेजें",
-    rsvpHeading: "हमें आपका इंतज़ार रहेगा!",
-    attendingYes: "सहर्ष स्वीकार",
-    attendingNo: "असमर्थ हैं",
-  },
+// Removed in A2b-4c together with the RSVP form.
+const RSVP_FORM_COPY = {
+  sendRsvp: "Send RSVP",
+  rsvpHeading: "We can't wait!",
+  attendingYes: "Joyfully accepts",
+  attendingNo: "Regretfully declines",
 };
 
 function ConfettiBurst({ active, color }: { active: boolean; color: string }) {
@@ -191,8 +150,6 @@ export function CinematicStoryComposer({
   const [playingRevealVideo, setPlayingRevealVideo] = useState(false);
   const revealVideoRef = useRef<HTMLVideoElement | null>(null);
 
-  const [lang, setLang] = useState<LangCode>("EN");
-  const [langOpen, setLangOpen] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -200,7 +157,7 @@ export function CinematicStoryComposer({
   const [activePolaroid, setActivePolaroid] = useState(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [showDirectGift, setShowDirectGift] = useState(false);
-  const [activeHotel, setActiveHotel] = useState<CinematicHotel | null>(null);
+  const [activeHotel, setActiveHotel] = useState<StoryHotel | null>(null);
 
   // Extended RSVP state
   const [guestName, setGuestName] = useState("");
@@ -215,7 +172,8 @@ export function CinematicStoryComposer({
   const [message, setMessage] = useState("");
   const [rsvpSent, setRsvpSent] = useState(false);
 
-  const t = LANG_COPY[lang];
+const ui = getStrings(data.language);
+    const story = resolveStory(data, spec.id);
   const isForcedMobile = viewportMode === "mobile";
   const ContentTag = viewportMode ? "article" : "main";
 
@@ -280,7 +238,7 @@ export function CinematicStoryComposer({
     setRsvpSent(true);
   };
 
-  const activeDay = spec.scheduleDays[activeDayIdx] ?? spec.scheduleDays[0];
+  const activeDay = story.scheduleDays[activeDayIdx] ?? story.scheduleDays[0];
   const polaroidRotations = useMemo(() => [-8, 5, -3, 7, -6, 4], []);
 
   const storyBody = (
@@ -309,36 +267,6 @@ export function CinematicStoryComposer({
           isForcedMobile ? "" : "sm:max-w-[390px] sm:my-6 sm:rounded-[28px] sm:overflow-hidden"
         }`}
       >
-        {/* Floating Language Pill */}
-        <div className="fixed top-4 left-4 z-40">
-          <button
-            type="button"
-            onClick={() => setLangOpen((o) => !o)}
-            aria-label="Change language"
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/60 bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-[#211E24] shadow-md backdrop-blur-md"
-          >
-            <Globe className="h-3.5 w-3.5" style={{ color: spec.accentColor }} />
-            <span>{lang}</span>
-          </button>
-          {langOpen && (
-            <div className="mt-1.5 w-28 overflow-hidden rounded-xl border border-black/10 bg-white shadow-xl">
-              {(["EN", "IT", "HI"] as LangCode[]).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => {
-                    setLang(code);
-                    setLangOpen(false);
-                  }}
-                  className="block w-full cursor-pointer px-3 py-2 text-left text-xs font-medium hover:bg-[#F5F9FC]"
-                >
-                  {code === "EN" ? "English" : code === "IT" ? "Italiano" : "हिन्दी"}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* Cover Reveal Overlay */}
         <AnimatePresence>
           {!opened && spec.revealVariant === "balcony-doors" && (
@@ -397,7 +325,7 @@ export function CinematicStoryComposer({
               >
                 <div className="pointer-events-auto rounded-2xl border border-white/40 bg-[#0D325D]/65 px-7 py-6 shadow-2xl backdrop-blur-md">
                   <p className="font-sans-montserrat text-[10px] tracking-[0.3em] uppercase opacity-90">
-                    {t.forLabel}
+                    {ui.youAreInvited}
                   </p>
                   <h2 className="font-script-italianno mt-1 text-5xl drop-shadow-md">
                     {data.headline}
@@ -407,7 +335,7 @@ export function CinematicStoryComposer({
                     onClick={handleTapToOpen}
                     className="mt-5 cursor-pointer rounded-full border border-white/80 bg-white px-7 py-2.5 text-xs font-semibold tracking-[0.22em] text-[#134684] uppercase shadow-xl transition-transform hover:scale-105"
                   >
-                    {t.tapToOpen}
+                    {ui.tapToOpen}
                   </button>
                 </div>
               </motion.div>
@@ -445,7 +373,7 @@ export function CinematicStoryComposer({
 
               <div className="relative z-10 flex flex-col items-center px-6 text-center text-white">
                 <p className="font-sans-montserrat text-[10px] tracking-[0.3em] uppercase opacity-90">
-                  {t.forLabel}
+                  {ui.youAreInvited}
                 </p>
                 <h2 className="font-script-italianno mt-1 text-5xl drop-shadow-md">
                   {data.headline}
@@ -455,7 +383,7 @@ export function CinematicStoryComposer({
                   onClick={handleTapToOpen}
                   className="mt-7 cursor-pointer rounded-full border border-white/80 bg-white/95 px-7 py-2.5 text-xs font-semibold tracking-[0.22em] text-[#1E3247] uppercase shadow-xl transition-transform hover:scale-105"
                 >
-                  {t.tapToOpen}
+                  {ui.tapToOpen}
                 </button>
               </div>
             </motion.div>
@@ -514,7 +442,7 @@ export function CinematicStoryComposer({
               </p>
               <div className="mt-2 flex flex-col items-center gap-1 opacity-85">
                 <span className="font-sans-montserrat text-[9px] tracking-[0.26em] uppercase">
-                  {t.scrollCue}
+                  {ui.scrollCue}
                 </span>
                 <ChevronDown className="h-4 w-4 animate-bounce" />
               </div>
@@ -532,7 +460,7 @@ export function CinematicStoryComposer({
 
               <div className="relative z-10 flex flex-col items-center gap-1.5 pb-2">
                 <span className="font-sans-montserrat text-[9px] tracking-[0.26em] uppercase opacity-85">
-                  {t.scrollCue}
+                  {ui.scrollCue}
                 </span>
                 <ChevronDown className="h-4 w-4 animate-bounce opacity-85" />
               </div>
@@ -568,13 +496,13 @@ export function CinematicStoryComposer({
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                {spec.chapterLabels.countdownEyebrow}
+                {story.chapters.countdownEyebrow}
               </p>
               <h2 className="font-script-italianno mt-1 text-5xl leading-none" style={{ color: spec.inkColor }}>
-                {spec.chapterLabels.countdownScript}
+                {story.chapters.countdownScript}
               </h2>
               <p className="mx-auto mt-2 mb-6 max-w-xs text-xs italic" style={{ color: spec.mutedColor }}>
-                {spec.chapterLabels.countdownQuote}
+                {story.chapters.countdownQuote}
               </p>
               <CountdownTimer
                 targetIso={data.primaryDateISO}
@@ -590,10 +518,10 @@ export function CinematicStoryComposer({
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                CHAPTER I · WHERE
+                {ui.chapterWhere}
               </p>
               <h2 className="font-script-italianno mt-1 text-5xl leading-none">
-                {spec.chapterLabels.whereScript}
+                {story.chapters.whereScript}
               </h2>
 
               <div className="mx-auto my-5 overflow-hidden rounded-2xl">
@@ -611,7 +539,7 @@ export function CinematicStoryComposer({
                 {data.venue.addressLine2 ? `, ${data.venue.addressLine2}` : ""}
               </p>
               <p className="mx-auto mt-3 max-w-xs text-xs leading-relaxed" style={{ color: spec.mutedColor }}>
-                {spec.chapterLabels.venueBlurb}
+                {story.chapters.venueBlurb}
               </p>
 
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -623,7 +551,7 @@ export function CinematicStoryComposer({
                   style={{ backgroundColor: spec.accentColor }}
                 >
                   <MapPin className="h-3.5 w-3.5" />
-                  {t.getDirections}
+                  {ui.getDirections}
                 </a>
                 <a
                   href={buildMapsLink(data.venue.mapQueryOrUrl)}
@@ -633,7 +561,7 @@ export function CinematicStoryComposer({
                   style={{ borderColor: `${spec.accentColor}60`, color: spec.accentColor }}
                 >
                   <ExternalLink className="h-3 w-3" />
-                  {t.openMaps}
+                  {ui.openMaps}
                 </a>
               </div>
             </section>
@@ -644,13 +572,13 @@ export function CinematicStoryComposer({
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                CHAPTER II · US
+                {ui.chapterUs}
               </p>
               <h2 className="font-script-italianno mt-1 text-5xl leading-none">
-                {spec.chapterLabels.galleryScript}
+                {story.chapters.galleryScript}
               </h2>
               <p className="mt-1 mb-6 text-xs italic" style={{ color: spec.mutedColor }}>
-                {spec.chapterLabels.galleryQuote}
+                {story.chapters.galleryQuote}
               </p>
 
               <div className="relative mx-auto flex h-72 w-full max-w-[300px] items-center justify-center">
@@ -691,14 +619,14 @@ export function CinematicStoryComposer({
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                CHAPTER III · SCHEDULE
+                {ui.chapterSchedule}
               </p>
               <h2 className="font-script-petit mt-1 text-2xl leading-snug">
-                {spec.chapterLabels.scheduleScript}
+                {story.chapters.scheduleScript}
               </h2>
 
               <div className="mt-5 inline-flex rounded-full border border-white/80 bg-white/70 p-1 shadow-xs">
-                {spec.scheduleDays.map((d, idx) => (
+                {story.scheduleDays.map((d, idx) => (
                   <button
                     key={d.day}
                     type="button"
@@ -744,13 +672,13 @@ export function CinematicStoryComposer({
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                CHAPTER IV · WHAT TO WEAR
+                {ui.chapterDress}
               </p>
               <h2 className="font-script-italianno mt-1 text-5xl leading-none">
-                {spec.chapterLabels.dressScript}
+                {story.chapters.dressScript}
               </h2>
               <p className="mt-1 text-xs italic" style={{ color: spec.mutedColor }}>
-                {spec.chapterLabels.dressSubtitle}
+                {story.chapters.dressSubtitle}
               </p>
 
               <div className="mx-auto my-5 overflow-hidden rounded-2xl border-2 border-white bg-white shadow-md">
@@ -768,10 +696,10 @@ export function CinematicStoryComposer({
                     className="text-[10px] font-bold tracking-[0.2em] uppercase"
                     style={{ color: spec.accentColor }}
                   >
-                    Women
+                    {ui.women}
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed" style={{ color: spec.mutedColor }}>
-                    {spec.womenAttire}
+                    {story.womenAttire}
                   </p>
                 </div>
                 <div className="rounded-xl border border-white/80 bg-white/80 p-3.5">
@@ -779,10 +707,10 @@ export function CinematicStoryComposer({
                     className="text-[10px] font-bold tracking-[0.2em] uppercase"
                     style={{ color: spec.accentColor }}
                   >
-                    Men
+                    {ui.men}
                   </p>
                   <p className="mt-1 text-[11px] leading-relaxed" style={{ color: spec.mutedColor }}>
-                    {spec.menAttire}
+                    {story.menAttire}
                   </p>
                 </div>
               </div>
@@ -790,7 +718,7 @@ export function CinematicStoryComposer({
               {data.dressCode && (
                 <div className="mt-4">
                   <p className="text-[10px] tracking-[0.2em] uppercase opacity-75">
-                    Suggested colors
+                    {ui.suggestedColors}
                   </p>
                   <div className="mt-2.5 flex justify-center gap-3">
                     {data.dressCode.swatches.map((hex, i) => (
@@ -806,29 +734,30 @@ export function CinematicStoryComposer({
             </section>
 
             {/* Chapter V — Accommodations */}
+              {story.hotels.length > 0 && (
             <section>
               <p
                 className="font-sans-montserrat text-[10px] font-semibold tracking-[0.28em] uppercase"
                 style={{ color: spec.accentColor }}
-              >
-                CHAPTER V · WHERE TO STAY
+                >
+                {ui.chapterStay}
               </p>
               <h2 className="font-script-italianno mt-1 text-5xl leading-none">
-                {spec.chapterLabels.stayScript}
+                {story.chapters.stayScript}
               </h2>
 
               <div className="mt-6 space-y-4">
-                {spec.hotels.map((hotel) => (
+                {story.hotels.map((hotel) => (
                   <div
                     key={hotel.name}
                     className="overflow-hidden rounded-2xl border border-white bg-white text-left shadow-sm"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={hotel.imageUrl}
-                      alt={hotel.name}
-                      className="h-36 w-full object-cover"
-                    />
+                                        <div
+                      className="flex h-20 w-full items-center justify-center"
+                      style={{ backgroundColor: `${spec.accentColor}14` }}
+                    >
+                      <Hotel className="h-7 w-7" style={{ color: spec.accentColor }} aria-hidden="true" />
+                    </div>
                     <div className="p-4">
                       <span
                         className="inline-flex items-center gap-1 text-[10px] font-bold tracking-[0.18em] uppercase"
@@ -846,62 +775,68 @@ export function CinematicStoryComposer({
                         className="mt-3 cursor-pointer text-[11px] font-semibold underline underline-offset-4"
                         style={{ color: spec.accentColor }}
                       >
-                        View details
+                        {ui.viewDetails}
                       </button>
                     </div>
                   </div>
                 ))}
               </div>
             </section>
+            )}
 
             {/* Gift Registry */}
+            {(story.giftNote || story.directGiftDetails) && (
             <section className="rounded-2xl border border-white bg-white/85 p-6 shadow-xs">
               <Gift className="mx-auto h-6 w-6" style={{ color: spec.accentColor }} />
               <p
                 className="font-sans-montserrat mt-2 text-[10px] font-semibold tracking-[0.26em] uppercase"
                 style={{ color: spec.accentColor }}
               >
-                WITH GRATITUDE
+                {ui.withGratitude}
               </p>
               <h2 className="font-script-italianno mt-1 text-4xl">
-                {spec.chapterLabels.giftScript}
+                {story.chapters.giftScript}
               </h2>
               <p className="mt-2 text-xs leading-relaxed" style={{ color: spec.mutedColor }}>
-                {spec.giftNote}
+                {story.giftNote}
               </p>
+              {story.directGiftDetails && (
               <button
                 type="button"
                 onClick={() => setShowDirectGift((s) => !s)}
                 className="mt-4 cursor-pointer rounded-full border px-4 py-1.5 text-[11px] font-semibold"
                 style={{ borderColor: `${spec.accentColor}65`, color: spec.accentColor }}
               >
-                {showDirectGift ? "Hide contribution details" : "Prefer to contribute directly?"}
+                {showDirectGift ? ui.hideContribution : ui.contributeDirectly}
               </button>
+              )}
               {showDirectGift && (
                 <p
                   className="mt-3 rounded-xl bg-[#F4F8FC] p-3 text-xs font-medium"
                   style={{ color: spec.inkColor }}
                 >
-                  {spec.directGiftDetails}
+                  {story.directGiftDetails}
                 </p>
               )}
             </section>
+            )}
 
             {/* FAQ Accordion */}
+            {story.faqs.length > 0 && (
             <section className="text-left">
               <div className="mb-4 text-center">
                 <p
                   className="font-sans-montserrat text-[10px] font-semibold tracking-[0.26em] uppercase"
                   style={{ color: spec.accentColor }}
                 >
-                  GOOD TO KNOW
+                  {ui.goodToKnow}
                 </p>
                 <h2 className="font-script-italianno mt-1 text-4xl">
-                  {spec.chapterLabels.faqScript}
+                  {story.chapters.faqScript}
                 </h2>
               </div>
               <div className="space-y-2.5">
-                {spec.faqs.map((faq, idx) => {
+                {story.faqs.map((faq, idx) => {
                   const open = openFaqIdx === idx;
                   return (
                     <div
@@ -932,12 +867,13 @@ export function CinematicStoryComposer({
                 })}
               </div>
             </section>
+            )}
 
             {/* Closing Note */}
             <section>
-              <h2 className="font-script-italianno text-5xl">{spec.chapterLabels.closingScript}</h2>
+              <h2 className="font-script-italianno text-5xl">{story.chapters.closingScript}</h2>
               <p className="mx-auto mt-2 max-w-xs text-xs italic" style={{ color: spec.mutedColor }}>
-                {spec.chapterLabels.closingNote}
+                {story.chapters.closingNote}
               </p>
               <div className="mt-4">
                 <ShareInviteButton
@@ -955,7 +891,7 @@ export function CinematicStoryComposer({
               <div className="text-center">
                 <h2 className="font-serif-playfair text-2xl font-medium">RSVP</h2>
                 <p className="font-script-italianno text-3xl" style={{ color: spec.accentColor }}>
-                  {t.rsvpHeading}
+                  {RSVP_FORM_COPY.rsvpHeading}
                 </p>
                 <p className="text-[11px]" style={{ color: spec.mutedColor }}>
                   {data.rsvp.deadlineText}
@@ -1051,7 +987,7 @@ export function CinematicStoryComposer({
                             : { borderColor: "rgba(0,0,0,0.15)" }
                         }
                       >
-                        {choice === "yes" ? t.attendingYes : t.attendingNo}
+                        {choice === "yes" ? RSVP_FORM_COPY.attendingYes : RSVP_FORM_COPY.attendingNo}
                       </button>
                     ))}
                   </div>
@@ -1147,7 +1083,7 @@ export function CinematicStoryComposer({
                     className="w-full cursor-pointer rounded-full py-2.5 text-xs font-semibold tracking-[0.2em] text-white uppercase shadow-md transition-transform hover:scale-[1.01]"
                     style={{ backgroundColor: spec.accentColor }}
                   >
-                    {t.sendRsvp}
+                    {RSVP_FORM_COPY.sendRsvp}
                   </button>
                 </form>
               )}
@@ -1166,7 +1102,7 @@ export function CinematicStoryComposer({
             )}
 
             <footer className="pb-10 text-center text-[10px] tracking-widest uppercase opacity-65">
-              Made with love · Yaadein Invites
+              {ui.madeWith}
             </footer>
           </div>
         </div>
@@ -1192,9 +1128,13 @@ export function CinematicStoryComposer({
         {activeHotel && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
             <div className="w-full max-w-xs overflow-hidden rounded-2xl bg-white shadow-2xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={activeHotel.imageUrl} alt={activeHotel.name} className="h-40 w-full object-cover" />
-              <div className="p-5">
+                           <div
+                className="flex h-24 w-full items-center justify-center"
+                style={{ backgroundColor: `${spec.accentColor}14` }}
+              >
+                <Hotel className="h-8 w-8" style={{ color: spec.accentColor }} aria-hidden="true" />
+              </div>
+             <div className="p-5">
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="font-serif-playfair text-xl">{activeHotel.name}</h4>
                   <button

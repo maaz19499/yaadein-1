@@ -9,7 +9,7 @@ Scalable, code-split React 19 + Next.js 16 invitation suite organized under `src
 
 ## Structure
 - `core/` — `InviteData` schema, event presets, `mapYaadeinEventToInviteData`, category metadata
-- `engine/` — `DynamicTemplateRenderer`, `RevealOverlay`, `InteractiveRsvp`, `YaadeinGalleryBridge`, `CountdownTimer`, `AudioPlayerPill`, `Motifs`, `LuxuryInviteComposer`
+- `engine/` — `DynamicTemplateRenderer`, `RevealOverlay`, `WhatsAppRsvp`, `ShareInviteButton`, `YaadeinGalleryBridge`, `CountdownTimer`, `AudioPlayerPill`, `Motifs`, `LuxuryInviteComposer`
 - `categories/` — code-splittable templates for `wedding` (13) and `birthday` (9)
 - `registry/` — Lightweight metadata array (`metadata.ts`) and dynamic `import()` loader map (`loaders.ts`)
 - `studio/` — `TemplateStudio` interactive live editor & previewer (mounted on `/templates`)

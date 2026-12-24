@@ -24,7 +24,9 @@ Last updated: 2026-12-14. Status legend: `[ ] pending`, `[-] in progress`, `[x] 
 | Templates | Wedding and birthday categories only at launch, 22 templates (see "Launch templates (REVISED)"). The 2 cinematic templates are included for their design only, and their business logic is rewired to our model (step A2b). |
 | Languages | English, Kannada, Tamil, Telugu, Malayalam. Arabic for the verse text only. |
 | Language model | One `language` field per invitation (UI strings and `lang`). Fonts use a mixed-script stack, not a per-language switch. |
-| Editing | Text only. No photo URL, no user audio upload, no reveal override. |
+| Editing | Text, plus photos the customer uploads. No pasted photo URLs, no user audio upload, no reveal override. |
+| Photos | One portrait per invitation (6 templates use it, plus the video opening circle) and up to 6 gallery photos for the two cinematic templates. Uploaded through our API, stored in R2, referenced by asset id. See "Photo uploads". |
+| Opening video | Customer picks one of the 17 preset clips (about 1.2 MB each, about 20 MB total, served from `public/`). The server validates `videoId` against an allowlist. |
 | Audio | A few licensed presets supplied by the user. Stored as `presetId`. |
 | Gallery link | Optional link to the user's own `active` event, chosen from a dropdown. The server checks ownership. |
 | Gallery PIN | Hidden by default. `showGalleryPin` toggle. The PIN is never stored in invitation content. |
@@ -61,7 +63,10 @@ State machine for an invitation:
 
 - Whether `/login` honours the `next` query param after sign-in.
 - Whether the FastAPI DB role bypasses RLS (owner/superuser). Existing tables enable RLS in `Table_schema.sql`, so the new table should too.
-- The 38 category files not opened (only one was read in full). Each of the 20 kept templates must be checked visually, with no portrait photo, and in all 5 languages.
+- Only `LuxuryInviteComposer`, `CinematicStoryComposer` and two spec files were read in full. Every launch template must be checked visually, with and without a photo, and in all 5 languages.
+- Amazon Rekognition's accepted image formats (believed to be JPEG and PNG only, 5 MB limit for bytes) are from memory, not checked against its docs. Confirm before B4b.
+- `resize_image_width` in `Yaadein-api/src/services/images.py` does not convert image modes (CMYK, palette). Test it with such files before reusing it.
+- Whether AWS credentials for Rekognition are configured in the production API environment (the media worker already depends on it).
 - Existing `payments` RLS policies ("Users can update own payments") allow a client with a user JWT to touch their own payment rows. Publishing is driven by the API, not by the row's `status`, so this is a known gap and not part of this plan.
 
 ### Launch templates (REVISED 2026-12-21)
@@ -76,6 +81,28 @@ The original 20-template shortlist is obsolete. The other developer pushed new t
 \* Rendered by `CinematicStoryComposer`, not `LuxuryInviteComposer`. Decision (2026-12-21): keep their design, rewire their logic (step A2b). Launch total: 13 wedding + 9 birthday = 22 templates.
 
 The metadata file still holds 5 `graduation` entries that no loader serves and that no longer match `EventCategory`. They are removed in A1b.
+
+### Photo uploads (decided 2026-12-21)
+
+**Scope.** A single portrait (`honorees.photoAssetId`) used by `wedding-vogue-noir`, `wedding-amalfi-botanical`, `wedding-burgundy-wax-seal`, `birthday-sunlit-brunch`, `birthday-champagne-toast`, `birthday-pastel-confetti` and by the circle slot of the video opening. Up to 6 gallery photos for the two cinematic templates (this part can be cut if it slows launch). No free-text photo URLs.
+
+**Approach: upload through our API, not presigned PUT to R2.** Images are small, and we need to read them anyway. The existing flow (`api/v1/uploads.py`, `media.py`) is scoped to events and guests, requires an active event, and trusts the client's content type, so it is not reusable for invitations. Pipeline for each upload:
+1. Authenticated `multipart/form-data` to `POST /invitations/{id}/assets` (the UI `api` client already supports `FormData` and talks to the API directly through `NEXT_PUBLIC_API_BASE_URL`).
+2. Reject over 8 MB. Accept JPEG, PNG and WebP only. Decode with Pillow under an explicit pixel cap (decompression-bomb guard).
+3. Apply EXIF orientation, drop all metadata (removes GPS), resize to 1200 px on the long edge, encode WebP.
+4. Moderate with `ModerationService` using a JPEG derivative (see Unverified items).
+5. Store with `R2StorageService.upload_bytes` at `invitations/{invitation_id}/images/{asset_id}.webp`, and insert an `invitation_assets` row.
+
+**Content stores ids, not URLs.** `content` holds `photoAssetId` and `galleryAssetIds`. The API resolves them to public URLs (`public_url`) when it returns an invitation, and ignores any `photoUrl` the client sends. This blocks hot-linking arbitrary images and lets the server verify that an id belongs to the same invitation.
+
+**Limits and abuse.** One portrait plus 6 gallery photos per invitation. Rate limit uploads per user and cap total assets per user, because unpaid drafts can upload (free storage otherwise). Uploaded photos are public to anyone with the page URL. Keep `noindex`.
+
+**Lifecycle.** Replacing a photo deletes the old object. When an invitation is deleted (B6), delete its R2 objects first, then the rows. Abandoned unpaid drafts would keep their photos forever, so a purge rule is needed (open question).
+
+**Template findings that affect this (read from the code).**
+- `LuxuryInviteComposer.tsx` hides the whole headline and subheadline block for `editorial-vogue-split` when there is no photo (lines about 461, 540 and 550). Photo-optional templates need a fallback layout.
+- The default sample data uses stock Unsplash photos (`core/defaults.ts` lines about 20 and 122), and the two cinematic spec files use stock Unsplash gallery images. A customer must never publish those. Stock images may appear in preview only, never in live mode.
+- The templates use plain `<img>`, not `next/image`, so no `next.config.ts` image host change is needed for R2 URLs.
 
 ### Changes since the plan was written (found 2026-12-21)
 
@@ -125,18 +152,31 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   4. Delete the unused category folders (`engagement`, `graduation`, `corporate`, `anniversary`, `baby-shower`, `other`), and the two orphaned `baby-*` entries in `core/themeSamples.ts`. Keep `CinematicStoryComposer.tsx`.
   5. Replace hard-coded template counts ("52 templates") in the studio with generic text. Update the README.
   6. Verify with `tsc --noEmit` (not only `pnpm test`, which does not typecheck).
-- **Status:** [ ] pending
+- **Status:** [x] done (typecheck, lint and tests pass, stale-term grep is clean)
 
-### A2. Slim the `InviteData` shape
-- **Intent:** Make the stored content text-only and safe to validate on the server.
-- **Expected outcomes:** `InviteData` has `language`, `audio.presetId`, `showGalleryPin`, a simplified `rsvp` (`enabled`, `deadlineText`, `whatsappNumber`), and no `audioUrl`, `sourceType`, `fileName`, `rightsConfirmed`, `rightsConfirmedAt`, `guestPin`, `photoUrl`, `rsvp.contactEmail` or meal/plus-one flags. `mapYaadeinEventToInviteData` no longer copies the PIN.
+### A2. Extend the `InviteData` shape (additive only)
+- **Intent:** Add the new fields without breaking any consumer, so `tsc` stays green after each step. Removals of old fields happen in the step that replaces their consumers (A3, A4, A5).
+- **Expected outcomes:** `InviteData` gains `language`, `honorees.photoAssetId`, `yaadeinGallery.showPin` and `audio.presetId`, plus a `LanguageCode` type. The unused `mapYaadeinEventToInviteData` (it copies the gallery PIN and the event cover photo, and has no callers) is deleted. The sample PINs are removed from the defaults.
 - **Todo:**
-  1. Edit `core/types.ts`. Add a `LanguageCode` type (`en | kn | ta | te | ml`).
-  2. Update `DEFAULT_INVITE_DATA` for each remaining category.
-  3. Update `mapYaadeinEventToInviteData`.
-  4. Fix type errors in engine and category files that read removed fields.
-- **Relevant context:** `core/types.ts` (InviteData at line 40), `core/defaults.ts` (mapper at line 701).
-- **Status:** [ ] pending
+  1. Edit `core/types.ts`.
+  2. Edit `core/defaults.ts`: add `language: "en"` and `showPin: false` to both categories, remove the sample `guestPin` values, delete the mapper and the `Event` import.
+  3. Run `tsc`, `eslint` and `pnpm test`.
+- **Relevant context:** `core/types.ts`, `core/defaults.ts`.
+- **Status:** [x] done (typecheck, lint and tests pass)
+
+### A2c. Photo support in the templates (new)
+- **Intent:** Make the portrait optional and safe for the 6 `LuxuryInviteComposer` portrait templates: no broken layout without a photo, no stock person photo in the defaults.
+- **Design note:** The engines keep reading `honorees.photoUrl`. What is saved is `photoAssetId`. The server (B4 and B4b) resolves the asset id into `photoUrl` whenever it returns an invitation, and discards any `photoUrl` a client sends. So the templates never need to know about asset ids.
+- **Expected outcomes:** `editorial-vogue-split` shows its headline and subheadline when there is no photo (today both are hidden). `wax-arched-portrait` and `scrapbook-polaroid` show a dashed "Your photo" placeholder in edit and preview modes, and nothing in live mode. The stock Unsplash `photoUrl` values are gone from `core/defaults.ts`. `RevealOverlay` needs no change: its video circle already falls back to the monogram.
+- **Out of scope here:** the two cinematic templates. Their stock hero, gallery, dress-code and hotel images are handled in A2b, because that step decides where customer gallery photos live.
+- **Todo:**
+  1. Add `engine/PortraitPlaceholder.tsx`.
+  2. Edit `engine/LuxuryInviteComposer.tsx` (import, three derived flags, two placeholder blocks, three vogue-split conditions).
+  3. Delete the two stock `photoUrl` entries in `core/defaults.ts`.
+  4. Extend `core/defaults.test.ts`.
+  5. Visually check the 6 portrait templates with no photo, and with a photo pasted in the current studio URL field.
+- **Relevant context:** `engine/LuxuryInviteComposer.tsx` (hero variants), `engine/RevealOverlay.tsx` (circle slot at line 223, unchanged), `core/defaults.ts`.
+- **Status:** [x] done (typecheck, lint and tests pass, browser check OK)
 
 ### A2b. Make the cinematic templates editable (new)
 - **Intent:** Keep the two cinematic designs but remove their hard-coded content, their own language switch and their own RSVP form, so a customer can edit all visible text.
@@ -147,7 +187,17 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   3. Edit `CinematicStoryComposer.tsx` to read from `data.story`, remove the language switch and RSVP form, and add the WhatsApp button.
   4. Bound the content sizes (max days, events, hotels, FAQs) so the server schema in B3 can enforce the same limits.
 - **Relevant context:** `engine/CinematicStoryComposer.tsx`, `categories/wedding/MediterraneanBalconyDoors.tsx`, `categories/wedding/AzureSeaVowsCinematic.tsx`, `core/themeSamples.ts`.
-- **Status:** [ ] pending (depends on A2 and A3)
+- **Status:** [-] in progress. Split into small steps:
+  - A2b-1: [x] done. `StoryContent` type, `InviteData.story?`, `core/storyLimits.ts` with tests (additive).
+  - A2b-2: [x] done. Sample story text lives in `core/storySamples.ts`, attached in `themeSamples.ts`, checked against the limits by a test.
+  - A2b-3: [x] done. `core/strings.ts` dictionary (EN, KN, TA, TE, ML) with tests. KN/TA/TE/ML are machine drafts; `REVIEWED_LANGUAGES` lists only `en` until native review (D4 must require all five).
+  - A2b-4: rewrite `CinematicStoryComposer.tsx`, in four steps:
+    - 4a: read schedule, attire, hotels, FAQs, gift and chapter text from `data.story` (fallback `STORY_SAMPLES[spec.id]`); index keys; hotel stock photos replaced by an icon header (a customer's hotel must not show someone else's photo).
+    - 4b: replace `LANG_COPY`, the EN/IT/HI switch and all hard-coded labels with `getStrings(data.language)`.
+    - 4c: remove the RSVP form, "Grazie", `ConfettiBurst` and the form state; add `WhatsAppRsvp`.
+    - 4d: audio is deferred to A4 (the composer keeps `audioUrl` until presets exist).
+  - A2b-5: trim the two spec files to design data, then remove `RsvpSubmission` and `onRsvpSubmit`.
+  - Decision: the 15 `chapterLabels` move into `story.chapters` (all strings, sample-filled). The studio will expose only the few that are real content (venue blurb, quotes, closing note).
 
 ### A3. Replace RSVP with the WhatsApp button; fix share URL, PIN and maps link
 - **Intent:** Remove the fake RSVP, stop leaking the PIN, and use the real domain.
@@ -157,8 +207,9 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   2. Replace `engine/InteractiveRsvp.tsx` with `WhatsAppRsvp` and keep `ShareInviteButton`. Update `index.ts` exports and the composer.
   3. Edit `engine/YaadeinGalleryBridge.tsx` (QR payload, PIN visibility).
   4. Edit `buildMapsLink` in `engine/LuxurySections.tsx`.
+  5. Remove `rsvp.contactEmail`, `askMealPreference`, `askPlusOne`, `allowPerEventSelection` from `core/types.ts`, `core/defaults.ts` and `core/themeSamples.ts`, now that their only consumer (`InteractiveRsvp`) is gone. Make `yaadeinGallery.eventSlug` and `guestPin` optional and treat them as server-resolved values that are never saved.
 - **Relevant context:** `engine/InteractiveRsvp.tsx`, `engine/YaadeinGalleryBridge.tsx`, `engine/LuxurySections.tsx:5`, `engine/LuxuryInviteComposer.tsx`.
-- **Status:** [ ] pending
+- **Status:** [x] done (typecheck, lint and tests pass). Added `lib/site.ts`, `core/links.ts` (`buildMapsLink`, `buildWhatsAppLink`), `engine/WhatsAppRsvp.tsx`, `engine/ShareInviteButton.tsx`. Deleted `InteractiveRsvp.tsx` and the four RSVP flags. The WhatsApp card shows only once the number is valid (10 digits, or 11 to 15 with country code); this is intended. The cinematic composer still has its own RSVP form until A2b-4. Making `eventSlug`/`guestPin` optional is deferred to A5, because the studio still has inputs for them.
 
 ### A4. Audio presets
 - **Intent:** Replace user audio upload with a short list of licensed presets.
@@ -167,6 +218,7 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   1. User supplies the audio files and licence terms (allows public streaming for paying customers). Files are small (MP3/AAC, about 96 to 128 kbps).
   2. Create the preset registry and update `AudioPlayerPill.tsx`.
   3. Keep playback tied to a user action (reveal tap or play button).
+  4. Switch the engines to `audio.presetId`, but keep `audio.audioUrl` in the type until A5 deletes the studio upload code, so `tsc` stays green.
 - **Relevant context:** `engine/AudioPlayerPill.tsx`, `engine/RevealOverlay.tsx`.
 - **Status:** [ ] pending (blocked on audio files from the user)
 
@@ -178,6 +230,8 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   2. Remove the upload code and unused state.
   3. Replace `onPublishTemplate` and the toast with `onChange` and `onSave` props.
   4. Add language, date picker, `showGalleryPin` toggle and event dropdown (data comes in as a prop).
+  5. Replace the photo URL input with an image uploader driven by an `onUploadImage(file, kind)` prop that returns `{ assetId, url }` (the studio stays decoupled from the API).
+  6. Remove the leftover fields from `core/types.ts` (`audio.audioUrl`, `sourceType`, `fileName`, `rightsConfirmed`, `rightsConfirmedAt`) and the studio inputs for `eventSlug`, `guestPin` and `onAudioUpload`.
 - **Relevant context:** `studio/TemplateStudio.tsx` (props at line 30, audio handlers near 168, 327, 445).
 - **Status:** [ ] pending
 
@@ -222,6 +276,16 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
   2. Add `Cache-Control` on the public read.
 - **Relevant context:** `src/api/deps.py` (`get_current_user`), `src/services/rate_limit.py`, `src/api/v1/events.py` (resolve and ownership patterns).
 - **Status:** [ ] pending
+
+### B4b. Image assets: upload, replace, delete (new)
+- **Intent:** Let the owner upload invitation photos through the API with server-side validation.
+- **Expected outcomes:** `POST /api/v1/invitations/{id}/assets` (multipart: `file`, `kind` = `portrait` or `gallery`), `DELETE /api/v1/invitations/{id}/assets/{asset_id}`. Owner only. Enforces size, type, pixel cap, per-invitation counts (1 portrait, 6 gallery), per-user rate limit and total cap. Strips metadata, resizes, converts to WebP, moderates, stores in R2 under `invitations/{invitation_id}/images/`. Uploading a new portrait replaces the old one and deletes the old object. Owner and public views return resolved URLs. A new `src/services/invitation_images.py` holds the image pipeline so it can be unit-tested without HTTP.
+- **Todo:**
+  1. Add the service and the two endpoints.
+  2. Confirm Rekognition's accepted formats and the behaviour of `resize_image_width` on CMYK and palette images (see Unverified items).
+  3. Add the per-user cap and rate limit with `rate_limit.hit`.
+- **Relevant context:** `src/services/storage.py` (`upload_bytes`, `delete_object`, `delete_objects`), `src/services/media_urls.py` (`public_url`), `src/services/moderation.py`, `src/services/images.py`, `src/services/rate_limit.py`, `src/workers/tasks/media.py` (how moderation is called today).
+- **Status:** [ ] pending (depends on B2)
 
 ### B5. Payment generalisation
 - **Intent:** Charge ₹499 and publish the invitation through the existing verified flow.
@@ -326,11 +390,14 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 
 ## 3. Order of work
 
-Part A (A1 to A5) first, then B1 to B7, then C1 to C6, then D1 to D4. A4 and D3 can wait for the audio files and translations, and the later steps are not blocked by them except where marked.
+Part A in this order: A1, A1b (done), A2, A2c, A2b, A3, A4, A5. Then B1 to B7 (including B4b), then C1 to C6, then D1 to D4. Each step must leave `tsc`, `eslint` and `pnpm test` green. A4 and D3 can wait for the audio files and translations, and the later steps are not blocked by them except where marked.
 
 ## 4. Open items for the user
 
 1. Audio files and licence terms (A4).
 2. Reviewers for Kannada, Tamil, Telugu and Malayalam (D3).
-3. Confirm the final shortlist after the visual check (A1).
-4. Confirm whether the other developer is still editing `src/assets/templates/` (merge conflicts).
+3. Confirm whether the other developer is still editing `src/assets/templates/` (merge conflicts).
+4. Abandoned drafts: how long may an unpaid draft (and its uploaded photos) live before it is purged? Needed for B6.
+5. Photo cropping: uploaded photos are centre-cropped by CSS (`object-cover`), so faces can be cut off in the arched and polaroid frames. Accept this for launch, or add a simple crop step in the editor?
+6. Gallery photos for the two cinematic templates: keep in launch scope, or launch with the portrait only?
+7. HEIC photos from iPhones are not supported by Pillow without an extra package. Test an iPhone upload, then decide whether to add support.
