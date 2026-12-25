@@ -3,7 +3,14 @@ import { STORY_SAMPLES } from "./storySamples";
 import { getStoryLimitIssues } from "./storyLimits";
 import { TEMPLATE_SAMPLE_OVERRIDES } from "./themeSamples";
 
-const CINEMATIC_IDS = ["wedding-mediterranean-balcony", "wedding-azure-sea-vows"];
+const CINEMATIC_IDS = [
+  "wedding-mediterranean-balcony",
+  "wedding-azure-sea-vows",
+  "wedding-lavender-tulle",
+  "wedding-blush-petals",
+  "wedding-bordeaux-lace",
+  "wedding-white-feathers",
+];
 
 describe("story samples", () => {
   it.each(CINEMATIC_IDS)("%s has a sample that fits the limits", (id) => {

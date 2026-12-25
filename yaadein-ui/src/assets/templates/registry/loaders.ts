@@ -8,6 +8,10 @@ export const TEMPLATE_LOADERS: Record<string, TemplateLoader> = {
   // Wedding (Cinematic Story + Cultural Illustrated + Couture)
   "wedding-mediterranean-balcony": () => import("../categories/wedding/MediterraneanBalconyDoors"),
   "wedding-azure-sea-vows": () => import("../categories/wedding/AzureSeaVowsCinematic"),
+  "wedding-lavender-tulle": () => import("../categories/wedding/LavenderTulleRomance"),
+  "wedding-blush-petals": () => import("../categories/wedding/BlushPetalRomance"),
+  "wedding-bordeaux-lace": () => import("../categories/wedding/BordeauxLaceRomance"),
+  "wedding-white-feathers": () => import("../categories/wedding/WhiteFeathersRomance"),
   "wedding-muslim-nikah": () => import("../categories/wedding/MuslimNikahSilk"),
   "wedding-marwari-mehendi": () => import("../categories/wedding/MarwariUmbrellaMehendi"),
   "wedding-hindu-phere": () => import("../categories/wedding/HinduMandapPhere"),

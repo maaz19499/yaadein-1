@@ -219,8 +219,402 @@ const azureSeaVows: StoryContent = {
   },
 };
 
+const lavenderTulle: StoryContent = {
+  scheduleDays: [
+    {
+      day: "Saturday",
+      events: [
+        {
+          time: "4:00 PM",
+          title: "Welcome",
+          description: "Chilled lavender rosé in the château courtyard.",
+        },
+        {
+          time: "4:45 PM",
+          title: "Ceremony",
+          description: "Exchange of vows in the blooming lavender parterre.",
+        },
+        {
+          time: "6:00 PM",
+          title: "Cocktail",
+          description: "Champagne, quartet, and canapés on the terrace lawn.",
+        },
+        {
+          time: "7:30 PM",
+          title: "Dinner & Dance",
+          description: "Candlelit orangery feast and starlit waltzes.",
+        },
+      ],
+    },
+  ],
+  womenAttire:
+    "Evening gowns in soft lilac, plum, pearl, blush, and silver hues. Block heels recommended for garden lawns.",
+  menAttire:
+    "Tailored tuxedos or lightweight dark suits with open-collar shirts and dress loafers.",
+  hotels: [
+    {
+      name: "Château de Valmer",
+      tag: "Lourmarin · Onsite",
+      description:
+        "Historic 18th-century stone rooms with private garden terraces and panoramic lavender views.",
+      bookingNote: "Use block code TULLE27 for priority reserved suites.",
+    },
+    {
+      name: "Le Mas des Lilas",
+      tag: "Gordes · 12 Min",
+      description:
+        "Boutique Provençal farmhouse with private olive orchards and a sunlit infinity pool.",
+      bookingNote: "Complimentary shuttle service to the wedding ceremony.",
+    },
+    {
+      name: "Hôtel Bastide Saint-Paul",
+      tag: "Aix-en-Provence · 25 Min",
+      description:
+        "Charming manor hotel in the village center with peaceful courtyards and spa amenities.",
+      bookingNote: "Private airport transfers from Marseille Provence (MRS) available.",
+    },
+  ],
+  faqs: [
+    {
+      question: "What is the nearest airport?",
+      answer:
+        "Marseille Provence Airport (MRS) is approximately 50 minutes away by car, and Nice Côte d'Azur (NCE) is 1.5 hours.",
+    },
+    {
+      question: "Are the events outdoor?",
+      answer:
+        "Yes, the ceremony and cocktail hour are held in the gardens. A light shawl or jacket is recommended for the evening breeze.",
+    },
+    {
+      question: "Is transportation provided between hotels?",
+      answer:
+        "Shuttles will run continuously on Saturday from partner hotels to Château de Valmer from 3:00 PM until 2:00 AM.",
+    },
+  ],
+  giftNote:
+    "Your presence in the lavender hills of Provence is the greatest gift of all.",
+  directGiftDetails: "",
+  chapters: {
+    countdownEyebrow: "COUNTING DOWN",
+    countdownScript: "Paris To Provence",
+    countdownQuote: "Among blooming lavender and summer light, we celebrate our forever.",
+    whereScript: "Provence, France",
+    venueBlurb:
+      "An 18th-century stone estate surrounded by rolling purple lavender rows, century-old cypress trees, and candlelit courtyards.",
+    galleryScript: "Gallery",
+    galleryQuote: "Snapshots of our journey together",
+    scheduleScript: "The Day",
+    dressScript: "Château Black Tie",
+    dressSubtitle: "Lilac, Plum, Pearl & Silver Hues",
+    stayScript: "Where to Rest",
+    giftScript: "With Gratitude",
+    faqScript: "Questions & Answers",
+    closingScript: "Camille & Henri",
+    closingNote: "We cannot wait to celebrate under the Provençal stars with you.",
+  },
+};
+
+const blushPetals: StoryContent = {
+  scheduleDays: [
+    {
+      day: "Saturday",
+      events: [
+        {
+          time: "4:00 PM",
+          title: "Welcome",
+          description: "Chilled Franciacorta & peach nectar on the Belvedere lawn.",
+        },
+        {
+          time: "4:45 PM",
+          title: "Ceremony",
+          description: "Exchange of vows overlooking the Amalfi coastline.",
+        },
+        {
+          time: "6:00 PM",
+          title: "Cocktail",
+          description: "Canapés, live quartet, and spritz in the Rose Pergola.",
+        },
+        {
+          time: "7:30 PM",
+          title: "Dinner & Dance",
+          description: "Candlelit cliffside banquet, toasts, and starlit waltzes.",
+        },
+      ],
+    },
+  ],
+  womenAttire:
+    "Evening gowns in soft blush, rosewood, peach, terracotta, and warm champagne tones. Block heels recommended for stone garden paths.",
+  menAttire:
+    "Tailored tuxedos or lightweight dark dinner suits with bowties and dress loafers.",
+  hotels: [
+    {
+      name: "Villa Cimbrone Hotel",
+      tag: "Ravello · Onsite",
+      description:
+        "Historic cliffside suites with private panoramic gardens and cloisters overlooking the sea.",
+      bookingNote: "Use code BLUSH27 for priority guest suites.",
+    },
+    {
+      name: "Palazzo Avino",
+      tag: "Ravello · 8 Min Walk",
+      description:
+        "Pink 12th-century palace perched high on the cliffs with Michelin dining and heated pools.",
+      bookingNote: "Complimentary shuttle to the wedding ceremony.",
+    },
+    {
+      name: "Hotel Caruso",
+      tag: "Ravello · 10 Min Walk",
+      description:
+        "11th-century palace set on cliff edges with frescoed salons and infinity pool views.",
+      bookingNote: "Private airport transfers from Naples Airport (NAP) available.",
+    },
+  ],
+  faqs: [
+    {
+      question: "What is the nearest airport?",
+      answer:
+        "Naples International Airport (NAP) is approximately 75 minutes away by car or private transfer.",
+    },
+    {
+      question: "Is there transportation to the venue?",
+      answer:
+        "Yes, private shuttles will run between our partner hotels and Villa Cimbrone throughout the afternoon and evening.",
+    },
+    {
+      question: "Are cobblestone-friendly shoes recommended?",
+      answer:
+        "Yes, the cliffside paths and stone gardens are best enjoyed in block heels, wedges, or dress flats.",
+    },
+  ],
+  giftNote:
+    "Your presence with us in Ravello is the greatest gift of all.",
+  directGiftDetails: "",
+  chapters: {
+    countdownEyebrow: "COUNTING DOWN",
+    countdownScript: "Ravello, Italy",
+    countdownQuote: "Above the sea and among blooming rose gardens, we begin our forever.",
+    whereScript: "Villa Cimbrone",
+    venueBlurb:
+      "A historic 11th-century cliffside sanctuary with world-famous gardens, infinity terraces, and dramatic views of the Mediterranean.",
+    galleryScript: "Gallery",
+    galleryQuote: "Moments we treasure along the journey",
+    scheduleScript: "The Day",
+    dressScript: "Romantic Black Tie",
+    dressSubtitle: "Blush, Rosewood, Peach & Gold",
+    stayScript: "Where to Rest",
+    giftScript: "With Gratitude",
+    faqScript: "Questions & Answers",
+    closingScript: "Clara & Julian",
+    closingNote: "We cannot wait to celebrate with you under the Italian stars.",
+  },
+};
+
+const bordeauxLace: StoryContent = {
+  scheduleDays: [
+    {
+      day: "Saturday",
+      events: [
+        {
+          time: "5:00 PM",
+          title: "Welcome",
+          description: "Velvet salon & Franciacorta.",
+        },
+        {
+          time: "5:45 PM",
+          title: "Ceremony",
+          description: "Candlelit vows in the loggia.",
+        },
+        {
+          time: "7:00 PM",
+          title: "Aperitivo",
+          description: "Negronis in the marble gallery.",
+        },
+        {
+          time: "8:30 PM",
+          title: "Banquet",
+          description: "Taper-lit dinner & midnight jazz.",
+        },
+      ],
+    },
+  ],
+  womenAttire:
+    "Floor-length evening gowns in oxblood, champagne, and ivory. Block heels recommended for historic stone paths.",
+  menAttire:
+    "Velvet or wool black-tie tuxedos with bowties and dress loafers.",
+  hotels: [
+    {
+      name: "Hotel Lungarno",
+      tag: "Florence · Arno Riverside",
+      description:
+        "Refined riverside suites with private terrace views of Ponte Vecchio and antique art collections.",
+      bookingNote: "Use code CORSINI27 for private guest rates.",
+    },
+    {
+      name: "Palazzo Tornabuoni",
+      tag: "Florence · 5 Min Walk",
+      description:
+        "Restored 15th-century residence in the fashion quarter with frescoed ceilings and courtyard gardens.",
+      bookingNote: "Concierge transfers available directly to Palazzo Corsini.",
+    },
+    {
+      name: "Portrait Firenze",
+      tag: "Florence · Historic Center",
+      description:
+        "Boutique luxury overlooking the Arno river, ideal for extended Florentine stays and family suites.",
+      bookingNote: "Private luggage transfer & breakfast included.",
+    },
+  ],
+  faqs: [
+    {
+      question: "How do we get to Palazzo Corsini?",
+      answer:
+        "Private water-taxi and vintage car transfers will depart from Ponte Vecchio starting at 4:15 PM.",
+    },
+    {
+      question: "What is the dress code?",
+      answer:
+        "Velvet Black Tie. Floor-length evening gowns and velvet or wool tuxedos in oxblood, champagne, and ivory.",
+    },
+    {
+      question: "Are cobblestone-friendly shoes recommended?",
+      answer:
+        "Yes, the Palazzo loggia and historic streets have stone pathways, so block heels or elegant flats are ideal.",
+    },
+    {
+      question: "Is the banquet indoors?",
+      answer:
+        "Yes, the ceremony is held in the heated candlelit loggia, followed by dinner in the frescoed grand ballroom.",
+    },
+  ],
+  giftNote:
+    "Your presence in Florence to celebrate our marriage is the greatest gift of all.",
+  directGiftDetails: "",
+  chapters: {
+    countdownEyebrow: "COUNTING DOWN",
+    countdownScript: "Florence, Italy",
+    countdownQuote: "From twilight vows to midnight strings, we invite you to celebrate our marriage.",
+    whereScript: "Palazzo Corsini",
+    venueBlurb:
+      "A grand 17th-century Florentine baroque palazzo overlooking the Arno river, adorned with dramatic frescoes, marble statues, and candlelit arches.",
+    galleryScript: "Gallery",
+    galleryQuote: "Candlelight, champagne, and stolen moments",
+    scheduleScript: "The Evening",
+    dressScript: "Velvet Black Tie",
+    dressSubtitle: "Oxblood, Champagne & Ivory",
+    stayScript: "Where to Rest",
+    giftScript: "With Love",
+    faqScript: "Helpful Details",
+    closingScript: "Amara & Sebastian",
+    closingNote: "We cannot wait to celebrate with you in Florence.",
+  },
+};
+
+const whiteFeathers: StoryContent = {
+  scheduleDays: [
+    {
+      day: "Saturday",
+      events: [
+        {
+          time: "4:00 PM",
+          title: "Welcome",
+          description: "Spiced champagne in the library.",
+        },
+        {
+          time: "4:45 PM",
+          title: "Ceremony",
+          description: "Vows in the candlelit chapel.",
+        },
+        {
+          time: "6:00 PM",
+          title: "Aperitivo",
+          description: "Chamber strings & alpine canapés.",
+        },
+        {
+          time: "7:30 PM",
+          title: "Banquet",
+          description: "Dinner & waltz in the Marble Hall.",
+        },
+      ],
+    },
+  ],
+  womenAttire:
+    "Floor-length evening gowns in midnight navy, champagne pewter, dove mist, and swan white.",
+  menAttire:
+    "Tailored winter tuxedos in midnight navy or black wool with bowties and dress shoes.",
+  hotels: [
+    {
+      name: "Schloss Leopoldskron",
+      tag: "Salzburg · Onsite",
+      description:
+        "Historic 18th-century palace suites with views of the alpine lake, private park, and snow-capped Untersberg.",
+      bookingNote: "Use code SWAN27 for private reserved palace suites.",
+    },
+    {
+      name: "Hotel Goldener Hirsch",
+      tag: "Salzburg · Old Town",
+      description:
+        "Renowned luxury heritage hotel on the Getreidegasse featuring traditional Austrian craftsmanship and cozy hearths.",
+      bookingNote: "Carriage transfer service to the palace included.",
+    },
+    {
+      name: "Hotel Sacher Salzburg",
+      tag: "Salzburg · Salzach River",
+      description:
+        "Grand riverside hotel overlooking the historic fortress with timeless elegance, spa amenities, and winter terrace.",
+      bookingNote: "Private airport transfers from Salzburg (SZG) available.",
+    },
+  ],
+  faqs: [
+    {
+      question: "How do we get to Schloss Leopoldskron?",
+      answer:
+        "Private horse-drawn carriages and luxury vans will depart from Salzburg Old Town starting at 3:30 PM.",
+    },
+    {
+      question: "What is the dress code?",
+      answer:
+        "Winter Black Tie. Floor-length evening gowns and tailored tuxedos in midnight navy, champagne pewter, dove mist, and swan white.",
+    },
+    {
+      question: "Will the events take place outdoors?",
+      answer:
+        "The carriage arrival and courtyard welcome happen outdoors, followed by heated indoor vows in the chapel and banquet in the Marble Hall.",
+    },
+    {
+      question: "Is there a coat check and luggage storage?",
+      answer:
+        "Yes, full attended cloakroom and concierge services are available at the palace entrance upon arrival.",
+    },
+  ],
+  giftNote:
+    "Your presence in Salzburg to celebrate our wedding is the most cherished gift of all.",
+  directGiftDetails: "",
+  chapters: {
+    countdownEyebrow: "COUNTING DOWN",
+    countdownScript: "Salzburg, Austria",
+    countdownQuote: "Under snowlight and alpine stars, we invite you to celebrate our forever.",
+    whereScript: "Schloss Leopoldskron",
+    venueBlurb:
+      "An 18th-century Austrian rococo palace nestled beside a tranquil lake with breathtaking views of the snow-capped Alps.",
+    galleryScript: "Gallery",
+    galleryQuote: "Snowlight, strings, and winter waltzes",
+    scheduleScript: "The Evening",
+    dressScript: "Winter Black Tie",
+    dressSubtitle: "Navy, Champagne Pewter & Swan White",
+    stayScript: "Where to Rest",
+    giftScript: "With Love",
+    faqScript: "Helpful Details",
+    closingScript: "Claire & Oliver",
+    closingNote: "We cannot wait to celebrate with you in Salzburg.",
+  },
+};
+
 /** Sample story text per cinematic template id. Used as the starting point in the editor. */
 export const STORY_SAMPLES: Record<string, StoryContent> = {
   "wedding-mediterranean-balcony": mediterraneanBalcony,
   "wedding-azure-sea-vows": azureSeaVows,
+  "wedding-lavender-tulle": lavenderTulle,
+  "wedding-blush-petals": blushPetals,
+  "wedding-bordeaux-lace": bordeauxLace,
+  "wedding-white-feathers": whiteFeathers,
 };

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Play, Sparkles } from "lucide-react";
+import { ChevronDown, Play } from "lucide-react";
 import type { RevealStyle } from "../core/types";
 import { getOpeningVideoById } from "../core/openingVideos";
 import { HangingLanterns } from "./Motifs";
@@ -46,6 +46,7 @@ export function RevealOverlay({
 }: RevealOverlayProps) {
   const [opened, setOpened] = useState(styleType === "none" || autoSkipInEdit);
   const [videoPhase, setVideoPhase] = useState<VideoPhase>("idle");
+  const [showEndText, setShowEndText] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const videoPreset = styleType === "video" ? getOpeningVideoById(openingVideoId) : null;
@@ -55,7 +56,16 @@ export function RevealOverlay({
     onUnveil?.();
   };
 
+  const handleTimeUpdate = () => {
+    const el = videoRef.current;
+    if (!el || !el.duration) return;
+    if (el.currentTime >= Math.max(0, el.duration - 0.85)) {
+      setShowEndText(true);
+    }
+  };
+
   const handleStartVideo = () => {
+    setShowEndText(false);
     setVideoPhase("playing");
     const el = videoRef.current;
     if (el) {
@@ -65,6 +75,7 @@ export function RevealOverlay({
         playPromise.catch(() => {
           // If playback is blocked/fails, jump smoothly to the frozen blank frame + dynamic overlay
           setVideoPhase("frozen");
+          setShowEndText(true);
         });
       }
     }
@@ -74,19 +85,76 @@ export function RevealOverlay({
     const el = videoRef.current;
     if (el) el.pause();
     setVideoPhase("frozen");
+    setShowEndText(true);
   };
+
+  // Scroll to unveil trigger once the video has reached the final frame
+  useEffect(() => {
+    if (opened || styleType !== "video" || videoPhase !== "frozen") return;
+
+    let touchStartY = 0;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.deltaY > 6) {
+        handleOpen();
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      touchStartY = e.touches[0]?.clientY || 0;
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      const currentY = e.touches[0]?.clientY || 0;
+      if (touchStartY - currentY > 18) {
+        handleOpen();
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (["ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) {
+        handleOpen();
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [opened, styleType, videoPhase]);
 
   return (
     <div className="relative min-h-full w-full overflow-x-hidden">
-      <div>{children}</div>
+      <motion.div
+        animate={opened ? { opacity: 1, scale: 1 } : { opacity: 0.85, scale: 0.95 }}
+        transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {children}
+      </motion.div>
 
       <AnimatePresence>
         {!opened && styleType === "video" && videoPreset && (
           <motion.div
             key={`reveal-video-${videoPreset.id}`}
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } }}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#120E10]"
+            exit={{
+              opacity: 0,
+              scale: 1.75,
+              transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#120E10] origin-center cursor-pointer"
+            onClick={() => {
+              if (videoPhase === "frozen" || showEndText) {
+                handleOpen();
+              }
+            }}
           >
             {/* Soft blurred ambient background matching the video poster */}
             <div
@@ -105,8 +173,15 @@ export function RevealOverlay({
                 playsInline
                 muted
                 preload="metadata"
-                onEnded={() => setVideoPhase("frozen")}
-                onError={() => setVideoPhase("frozen")}
+                onTimeUpdate={handleTimeUpdate}
+                onEnded={() => {
+                  setVideoPhase("frozen");
+                  setShowEndText(true);
+                }}
+                onError={() => {
+                  setVideoPhase("frozen");
+                  setShowEndText(true);
+                }}
                 className="h-full w-full object-cover"
               />
 
@@ -186,14 +261,14 @@ export function RevealOverlay({
                 </button>
               )}
 
-              {/* Phase 3: Frozen Final Blank Frame + Dynamic React Overlay */}
+              {/* Phase 3: Frozen Final Blank Frame + Dynamic React Overlay (Fades in on last frame) */}
               <AnimatePresence>
-                {videoPhase === "frozen" && (
+                {(videoPhase === "frozen" || showEndText) && (
                   <motion.div
                     key="video-frozen-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0 z-10"
                   >
                     {/* Soft dark scrim for dark dramatic videos */}
@@ -271,18 +346,33 @@ export function RevealOverlay({
                           {displayTime}
                         </p>
                       )}
-                      <button
-                        type="button"
-                        onClick={handleOpen}
-                        className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-[9.5px] font-semibold tracking-[0.18em] uppercase shadow-lg transition-transform hover:scale-105 active:scale-95"
-                        style={{
-                          backgroundColor: videoPreset.ctaBg,
-                          color: videoPreset.ctaText,
+                      {/* Animated Scroll Cue with Zoom Trigger */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.35, duration: 0.6 }}
+                        className="mt-5 flex flex-col items-center gap-1 cursor-pointer group"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleOpen();
                         }}
                       >
-                        <Sparkles className="h-3 w-3" />
-                        Enter Invitation
-                      </button>
+                        <span
+                          className="font-sans-montserrat text-[9px] font-semibold tracking-[0.24em] uppercase opacity-90 group-hover:opacity-100 transition-opacity"
+                          style={{ color: videoPreset.inkColor }}
+                        >
+                          Scroll To Explore
+                        </span>
+                        <motion.div
+                          animate={{ y: [0, 5, 0] }}
+                          transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
+                        >
+                          <ChevronDown
+                            className="h-4 w-4"
+                            style={{ color: videoPreset.accentColor }}
+                          />
+                        </motion.div>
+                      </motion.div>
                     </motion.div>
 
                     {/* Replay option in corner */}
