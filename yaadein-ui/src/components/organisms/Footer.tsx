@@ -8,13 +8,13 @@ export interface FooterProps {
 }
 
 export function Footer({ className }: FooterProps) {
-  const { logo, tagline, columns, copyright } = landingContent.footer
+  const { blurb, tagline, columns, copyright } = landingContent.footer
 
   return (
     <footer className={`bg-surface-dark pt-16 pb-8 ${className ?? ""}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Top section */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pb-12 border-b border-white/10">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-8 pb-12 border-b border-white/10">
           {/* Brand col */}
           <div className="col-span-2 md:col-span-1 flex flex-col gap-4">
             <Image
@@ -24,8 +24,8 @@ export function Footer({ className }: FooterProps) {
               height={40}
               className="h-20 w-auto brightness-0 invert"
             />
-            <p className="font-body text-sm text-text-muted leading-relaxed max-w-[160px]">
-              QR-based photo sharing for Indian celebrations.
+            <p className="font-body text-sm text-text-muted leading-relaxed max-w-[200px]">
+              {blurb}
             </p>
           </div>
 
@@ -37,12 +37,12 @@ export function Footer({ className }: FooterProps) {
               </p>
               <ul className="flex flex-col gap-2">
                 {col.links.map((link) => (
-                  <li key={link}>
+                  <li key={link.label}>
                     <Link
-                      href="#"
+                      href={link.href}
                       className="font-body text-sm text-white/60 hover:text-white transition-colors"
                     >
-                      {link}
+                      {link.label}
                     </Link>
                   </li>
                 ))}

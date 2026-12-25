@@ -31,7 +31,7 @@ const polaroids = [
 ]
 
 export function HeroSection({ className }: HeroSectionProps) {
-  const { sectionLabel, h1, subheading, ctaPrimary, ctaGhost, socialProof } = landingContent.hero
+  const { sectionLabel, h1, subheading, ctaPrimary, ctaGhost, socialProof } = landingContent.qrShare.hero
 
   return (
     <section className={`relative overflow-hidden bg-surface-primary py-16 lg:py-24 ${className ?? ""}`}>

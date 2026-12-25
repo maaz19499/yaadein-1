@@ -12,6 +12,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/templates",
+        destination: "/invites",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 const config = async () => {

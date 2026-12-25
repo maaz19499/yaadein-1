@@ -1,19 +1,27 @@
 import type { Metadata } from "next"
 import { Navbar } from "@/components/organisms/Navbar"
-import { HeroSection } from "@/components/organisms/HeroSection"
-import { HowItWorksSection } from "@/components/organisms/HowItWorksSection"
-import { FeatureSection } from "@/components/organisms/FeatureSection"
-import { TestimonialsSection } from "@/components/organisms/TestimonialsSection"
+import { InvitesHeroSection } from "@/components/organisms/InvitesHeroSection"
+import { InvitesHowItWorksSection } from "@/components/organisms/InvitesHowItWorksSection"
+import { TemplateShowcaseSection } from "@/components/organisms/TemplateShowcaseSection"
+import { PricingTeaserSection } from "@/components/organisms/PricingTeaserSection"
+import { QrShareCardSection } from "@/components/organisms/QrShareCardSection"
 import { Footer } from "@/components/organisms/Footer"
 
 export const metadata: Metadata = {
-  title: "Yaadein — Share Wedding Photos Instantly",
+  title: "Yaadein — Digital Invitations for Weddings & Birthdays",
   description:
-    "QR-based photo sharing for Indian weddings and celebrations. Share a QR code, guests upload from their phones, you get every candid moment organized and searchable.",
-  keywords: ["wedding photos", "QR photo sharing", "Indian wedding", "event gallery", "guest upload"],
+    "Pick a beautifully designed template, add your details and share one link on WhatsApp. Digital wedding and birthday invitations for Indian celebrations, one flat price.",
+  keywords: [
+    "digital invitation",
+    "wedding invitation",
+    "birthday invitation",
+    "online invitation",
+    "WhatsApp invitation",
+    "Indian wedding",
+  ],
   openGraph: {
-    title: "Yaadein — Share Wedding Photos Instantly",
-    description: "Every guest's photo. One beautiful gallery.",
+    title: "Yaadein — Digital Invitations for Weddings & Birthdays",
+    description: "Your invitation, beautifully designed. Shared with one link.",
     type: "website",
   },
 }
@@ -23,10 +31,11 @@ export default function LandingPage() {
     <div className="min-h-screen bg-surface-primary">
       <Navbar />
       <main>
-        <HeroSection />
-        <HowItWorksSection />
-        <FeatureSection />
-        <TestimonialsSection />
+        <InvitesHeroSection />
+        <InvitesHowItWorksSection />
+        <TemplateShowcaseSection />
+        <PricingTeaserSection />
+        <QrShareCardSection />
       </main>
       <Footer />
     </div>

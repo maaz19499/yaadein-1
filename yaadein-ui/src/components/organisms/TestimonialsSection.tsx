@@ -8,7 +8,7 @@ export interface TestimonialsSectionProps {
 }
 
 export function TestimonialsSection({ className }: TestimonialsSectionProps) {
-  const { sectionLabel, items } = landingContent.testimonials
+  const { sectionLabel, items } = landingContent.qrShare.testimonials
 
   return (
     <section className={`bg-surface-dark py-16 lg:py-24 ${className ?? ""}`}>

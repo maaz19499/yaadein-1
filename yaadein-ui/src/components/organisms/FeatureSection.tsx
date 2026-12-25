@@ -54,7 +54,7 @@ function FeatureRow({ label, title, body, visual, reverse, index }: FeatureRowPr
 }
 
 export function FeatureSection({ className }: FeatureSectionProps) {
-  const features = landingContent.features
+  const features = landingContent.qrShare.features
 
   const visuals: React.ReactNode[] = [
     // Feature 1: AI gallery mock with AlbumChips

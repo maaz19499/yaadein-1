@@ -15,7 +15,7 @@ const iconMap = {
 } as const
 
 export function HowItWorksSection({ className }: HowItWorksSectionProps) {
-  const { sectionLabel, steps } = landingContent.howItWorks
+  const { sectionLabel, steps } = landingContent.qrShare.howItWorks
 
   return (
     <section

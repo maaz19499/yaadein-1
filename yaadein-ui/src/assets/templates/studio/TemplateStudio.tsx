@@ -22,7 +22,7 @@ import {
 import type { EventCategory, InviteData, RevealStyle, TemplateMetadata } from "../core/types";
 import { CATEGORY_LIST } from "../core/fonts";
 import { DEFAULT_INVITE_DATA } from "../core/defaults";
-import { TEMPLATE_SAMPLE_OVERRIDES } from "../core/themeSamples";
+import { buildThemeData } from "../core/sampleData";
 import { DEFAULT_OPENING_VIDEO_ID, OPENING_VIDEO_PRESETS } from "../core/openingVideos";
 import { getTemplatesMetadataByCategory, searchTemplateMetadata } from "../registry";
 import { DynamicTemplateRenderer } from "../engine/DynamicTemplateRenderer";
@@ -50,19 +50,6 @@ function InputLabel({ label, htmlFor }: { label: string; htmlFor: string }) {
 
 const MAX_AUDIO_SIZE_BYTES = 15 * 1024 * 1024;
 const ALLOWED_AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac)$/i;
-
-function buildThemeData(category: EventCategory, templateId: string): InviteData {
-  const base = DEFAULT_INVITE_DATA[category];
-  const sample = TEMPLATE_SAMPLE_OVERRIDES[templateId];
-  if (!sample) return base;
-  return {
-    ...base,
-    ...sample,
-    venue: sample.venue ? { ...base.venue, ...sample.venue } : base.venue,
-    dressCode: sample.dressCode ? sample.dressCode : base.dressCode,
-    closing: sample.closing ? { ...base.closing, ...sample.closing } : base.closing,
-  };
-}
 
 export function TemplateStudio({
   initialCategory = "wedding",

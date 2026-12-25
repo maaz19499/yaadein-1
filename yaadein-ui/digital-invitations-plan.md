@@ -134,7 +134,7 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 - **Intent:** Keep only the launch templates so every one can be tested in 5 languages.
 - **Expected outcomes:** `registry/metadata.ts`, `registry/loaders.ts` and `categories/` contain exactly 20 templates. `corporate` is gone from the type, the category list and the defaults. `priceInr`, `priceUsd`, `tier` and `TemplateTier` are removed. `tsc` passes.
 - **Todo:**
-  1. Open `/templates` and view each of the 20 shortlisted templates with `honorees.photoUrl` empty. Swap any that look broken.
+  1. Open `/invites/<templateId>` (the `/templates` demo page was removed and now redirects to `/invites`) and view each of the 20 shortlisted templates with `honorees.photoUrl` empty. Swap any that look broken.
   2. Remove the other 20 entries from `metadata.ts` and `loaders.ts`, and delete their files in `categories/`.
   3. Remove `corporate` from `EventCategory` (`core/types.ts`), `CATEGORY_LIST` (`core/fonts.ts`) and `DEFAULT_INVITE_DATA` (`core/defaults.ts`, same time, since it is `Record<EventCategory, ...>`).
   4. Remove `priceInr`, `priceUsd`, `tier` and `TemplateTier` from `TemplateMetadata`, and fix the uses in `studio/TemplateStudio.tsx` (lines near 313, 544, 547).
@@ -325,9 +325,9 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 
 ### C2. Catalog and "Customize" flow
 - **Intent:** Public browse and preview, with login at the point of editing.
-- **Expected outcomes:** `/templates` becomes a read-only catalog with preview (sample data, language toggle). "Customize" sends logged-out users to `/login?next=...`, and logged-in users to `/dashboard/invitations/new?template=<id>`, which creates a draft and redirects to the editor. A "Digital Invitations" nav entry is added.
+- **Expected outcomes:** The read-only catalog and preview already exist at `/invites` and `/invites/[templateId]` (built in `invites-launch-plan.md` H3 and H4), and `/templates` redirects to `/invites`. This step adds the language toggle to the preview, makes "Customize" send logged-out users to `/login?next=...` (including the query string, which the middleware currently drops) and logged-in users to `/dashboard/invitations/new?template=<id>`, which creates a draft and redirects to the editor. The "Digital Invitations" nav entry is already added (H1).
 - **Todo:** Verify `/login` honours `next`. Find the Navbar file (`src/components/organisms/Navbar.tsx` was reported by research but not opened).
-- **Relevant context:** `src/app/templates/page.tsx`, `src/middleware.ts`, `src/app/login/page.tsx`.
+- **Relevant context:** `src/app/invites/[templateId]/page.tsx`, `src/components/organisms/InvitePreviewClient.tsx`, `src/middleware.ts`, `src/app/login/page.tsx`. Known gaps: the login page does not read `next`, and the middleware keeps only the pathname in `next`.
 - **Status:** [ ] pending
 
 ### C3. Dashboard list

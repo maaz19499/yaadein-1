@@ -16,7 +16,7 @@ export interface NavbarProps {
 export function Navbar({ className }: NavbarProps) {
   const [scrolled, setScrolled] = React.useState(false)
   const [open, setOpen] = React.useState(false)
-  const { logo, links, cta } = landingContent.nav
+  const { links, cta } = landingContent.nav
 
   React.useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
@@ -62,7 +62,7 @@ export function Navbar({ className }: NavbarProps) {
         {/* Desktop CTA */}
         <div className="hidden md:block">
           <Button variant="primary" size="sm" asChild>
-            <Link href="/dashboard/create-event">{cta}</Link>
+            <Link href={cta.href}>{cta.label}</Link>
           </Button>
         </div>
 
@@ -114,7 +114,7 @@ export function Navbar({ className }: NavbarProps) {
 
               <div className="pt-6 border-t border-border">
                 <Button variant="primary" fullWidth asChild>
-                  <Link href="/dashboard/create-event" onClick={() => setOpen(false)}>{cta}</Link>
+                  <Link href={cta.href} onClick={() => setOpen(false)}>{cta.label}</Link>
                 </Button>
               </div>
             </Dialog.Content>

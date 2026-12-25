@@ -12,7 +12,7 @@ Scalable, code-split React 19 + Next.js 16 invitation suite organized under `src
 - `engine/` — `DynamicTemplateRenderer`, `RevealOverlay`, `WhatsAppRsvp`, `ShareInviteButton`, `YaadeinGalleryBridge`, `CountdownTimer`, `AudioPlayerPill`, `Motifs`, `LuxuryInviteComposer`
 - `categories/` — code-splittable templates for `wedding` (13) and `birthday` (9)
 - `registry/` — Lightweight metadata array (`metadata.ts`) and dynamic `import()` loader map (`loaders.ts`)
-- `studio/` — `TemplateStudio` interactive live editor & previewer (mounted on `/templates`)
+- `studio/` — `TemplateStudio` interactive live editor & previewer (not mounted on any route now; `/templates` redirects to `/invites`)
 
 ## Adding a New Template (2 Steps)
 1. Create `src/assets/templates/categories/<category>/<TemplateName>.tsx` with `export default`.
