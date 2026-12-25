@@ -16,6 +16,8 @@ export { ShareInviteButton } from "./engine/ShareInviteButton";
 export { WhatsAppRsvp } from "./engine/WhatsAppRsvp";
 export { AudioPlayerPill } from "./engine/AudioPlayerPill";
 export { YaadeinGalleryBridge } from "./engine/YaadeinGalleryBridge";
+export { useScrollReveal } from "./engine/useScrollReveal";
+export type { ScrollRevealOptions } from "./engine/useScrollReveal";
 
 // Live Interactive Template Studio
 export { TemplateStudio } from "./studio/TemplateStudio";

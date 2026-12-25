@@ -9,12 +9,11 @@ import {
   CheckCircle2,
   X,
 } from "lucide-react";
-import { gsap } from "gsap";
-
 import type { TemplateProps } from "../../core/types";
 import { buildMapsLink } from "../../engine/LuxurySections";
 import { RevealOverlay } from "../../engine/RevealOverlay";
 import { resolveStory } from "../../core/story";
+import { useScrollReveal } from "../../engine/useScrollReveal";
 
 
 const DEFAULT_FRAME_BG = "/assets/templates/opening-videos/blush-petal-bg.webp";
@@ -80,50 +79,8 @@ export function BlushPetalRomance({
     return () => clearInterval(interval);
   }, [data.primaryDateISO]);
 
-  // Scroll reveal animations with IntersectionObserver & GSAP
-  useEffect(() => {
-    if (typeof window === "undefined" || !containerRef.current) return;
-
-    const sections = containerRef.current.querySelectorAll<HTMLElement>(".gsap-reveal-section");
-    const staggerItems = containerRef.current.querySelectorAll<HTMLElement>(".gsap-stagger-item");
-
-    sections.forEach((sec) => {
-      gsap.set(sec, { opacity: 0, y: 32 });
-    });
-
-    staggerItems.forEach((item) => {
-      gsap.set(item, { opacity: 0, y: 18 });
-    });
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const target = entry.target as HTMLElement;
-            const isStagger = target.classList.contains("gsap-stagger-item");
-            gsap.to(target, {
-              opacity: 1,
-              y: 0,
-              duration: isStagger ? 0.65 : 0.85,
-              ease: "power2.out",
-            });
-            observer.unobserve(target);
-          }
-        });
-      },
-      {
-        threshold: 0.05,
-        rootMargin: "0px 0px -20px 0px",
-      }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    staggerItems.forEach((item) => observer.observe(item));
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
+  // Shared scroll reveal animations (IntersectionObserver + GSAP)
+  useScrollReveal(containerRef);
 
   // Couple names monogram (e.g., C & J)
   const monogram = useMemo(() => {
