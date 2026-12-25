@@ -12,6 +12,7 @@ export const TEMPLATE_LOADERS: Record<string, TemplateLoader> = {
   "wedding-blush-petals": () => import("../categories/wedding/BlushPetalRomance"),
   "wedding-bordeaux-lace": () => import("../categories/wedding/BordeauxLaceRomance"),
   "wedding-white-feathers": () => import("../categories/wedding/WhiteFeathersRomance"),
+  "wedding-crimson-key-door": () => import("../categories/wedding/CrimsonKeyDoorRomance"),
   "wedding-muslim-nikah": () => import("../categories/wedding/MuslimNikahSilk"),
   "wedding-marwari-mehendi": () => import("../categories/wedding/MarwariUmbrellaMehendi"),
   "wedding-hindu-phere": () => import("../categories/wedding/HinduMandapPhere"),

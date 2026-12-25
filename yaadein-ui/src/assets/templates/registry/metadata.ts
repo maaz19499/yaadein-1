@@ -69,6 +69,17 @@ export const TEMPLATE_METADATA: TemplateMetadata[] = [
     fonts: { display: "Great Vibes", script: "Great Vibes", body: "Montserrat" },
   },
   {
+    id: "wedding-crimson-key-door",
+    name: "Crimson Key & Velvet Salon Romance",
+    category: "wedding",
+    tagline: "Vintage skeleton key unlocks dramatic crimson velvet palace doors to Palais Garnier, candlelit arched story & midnight jazz banquet",
+    aesthetic: "Parisian Crimson Salon & Gilded Key (Stationery Story)",
+    revealStyle: "video",
+    badge: "Crimson & Velvet Key",
+    palette: { bg: "#151111", surface: "#211919", text: "#FBF5EE", accent: "#E8B968", muted: "#D6C6BC" },
+    fonts: { display: "Great Vibes", script: "Great Vibes", body: "Montserrat" },
+  },
+  {
     id: "wedding-muslim-nikah",
     name: "Crimson Roses & Silk Nikah",
     category: "wedding",

@@ -4,7 +4,7 @@ Last updated: 2026-12-14. Status legend: `[ ] pending`, `[-] in progress`, `[x] 
 
 ## 1. Overview
 
-**Goal:** Let a logged-in user pick an invitation template, edit only its text, pay a flat ₹499, and get a live public page at `yaadein.online/i/<unique-name>`. The page stays live until 180 days after the event date, then the data is deleted and the URL returns 404.
+**Goal:** Let a logged-in user pick an invitation template, edit only its text, pay a flat ₹1499, and get a live public page at `yaadein.online/i/<unique-name>`. The page stays live until 180 days after the event date, then the data is deleted and the URL returns 404.
 
 **Approach:**
 - Templates stay as React code in `yaadein-ui/src/assets/templates/`. The server stores only a `templateId` and a JSON `content` object that mirrors `InviteData`.
@@ -17,7 +17,7 @@ Last updated: 2026-12-14. Status legend: `[ ] pending`, `[-] in progress`, `[x] 
 | Topic | Decision |
 |---|---|
 | Delivery | Sub-page `/i/<name>` now. Subdomain later. |
-| Price | Flat ₹499 (49900 paise), server-owned. No per-template price. |
+| Price | Flat ₹1499 (149900 paise), server-owned. No per-template price. (Changed from ₹499 on 2026-12-25.) |
 | Lifetime | Live until `event_date + 180 days`, then the row is deleted and the URL returns 404. |
 | Date cap | `event_date` may be at most 1 year after the payment date (anchored to `published_at`, not "today"). |
 | Login | Browse and preview without login. Login is required before editing. |
@@ -288,7 +288,7 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 - **Status:** [ ] pending (depends on B2)
 
 ### B5. Payment generalisation
-- **Intent:** Charge ₹499 and publish the invitation through the existing verified flow.
+- **Intent:** Charge ₹1499 and publish the invitation through the existing verified flow.
 - **Expected outcomes:** `POST /api/v1/invitations/{id}/order` (owner only, needs a slug, content valid, date valid, status not `published`) creates a `Payment` with `invitation_id`, amount from `INVITATION_PRICE_PAISE`. `_activate_event_for_payment` becomes product-aware: for an invitation payment it sets `published`, `published_at`, and `expires_at = event_date + 180 days`, and re-checks the date cap against `published_at`. It stays idempotent. `PaymentResponse` gains `invitation_id` and `invitation_status`. Webhook and verify need no contract changes.
 - **Todo:**
   1. Add the order endpoint and refactor the activation helper in `src/api/v1/payments.py`.
@@ -308,7 +308,7 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 
 ### B7. Backend tests
 - **Intent:** Cover the payment path and the access rules, as the existing suites do.
-- **Expected outcomes:** `tests/api/test_invitations.py` covers: ownership, content validation, slug rules and reserved words, reservation release, date cap, order amount (49900), verify publishes, webhook publishes, idempotency, expired returns 404, PIN visibility toggle, and event-link ownership. A worker test covers deletion.
+- **Expected outcomes:** `tests/api/test_invitations.py` covers: ownership, content validation, slug rules and reserved words, reservation release, date cap, order amount (149900), verify publishes, webhook publishes, idempotency, expired returns 404, PIN visibility toggle, and event-link ownership. A worker test covers deletion.
 - **Todo:** Reuse `create_test_user` and the Razorpay mock pattern from `tests/api/test_payments.py`.
 - **Relevant context:** `tests/api/test_payments.py`, `tests/conftest.py`.
 - **Status:** [ ] pending
@@ -343,7 +343,7 @@ The templates were pushed as a demo (public studio, prices, uploads, fake RSVP).
 - **Status:** [ ] pending
 
 ### C5. Checkout
-- **Intent:** Pay ₹499 and show the live link.
+- **Intent:** Pay ₹1499 and show the live link.
 - **Expected outcomes:** A shared Razorpay helper extracted from `Step1ChoosePlan.tsx` (script loader and typed checkout) is used by both the event wizard and the invitation checkout. After verification, success requires `invitationStatus === "published"`. The success screen shows the link, a copy button and a WhatsApp share button.
 - **Todo:** Extract carefully so existing wizard tests keep passing.
 - **Relevant context:** `src/components/organisms/create-event/Step1ChoosePlan.tsx` (script loader at about line 58, checkout at about 108 to 174).

@@ -609,6 +609,106 @@ const whiteFeathers: StoryContent = {
   },
 };
 
+const crimsonKeyDoor: StoryContent = {
+  scheduleDays: [
+    {
+      day: "Saturday",
+      events: [
+        {
+          time: "6:00 PM",
+          title: "Welcome",
+          description: "Vintage champagne in the red salon.",
+        },
+        {
+          time: "6:45 PM",
+          title: "Ceremony",
+          description: "Candlelit vows beneath the chandelier.",
+        },
+        {
+          time: "8:00 PM",
+          title: "Aperitivo",
+          description: "Cello duet & Parisian hors d'oeuvres.",
+        },
+        {
+          time: "9:30 PM",
+          title: "Banquet",
+          description: "Taper-lit supper & midnight jazz.",
+        },
+      ],
+    },
+  ],
+  womenAttire:
+    "Floor-length evening gowns in obsidian black, ruby crimson, gilded brass, and candlelight ivory.",
+  menAttire:
+    "Velvet or wool black-tie tuxedos with bowties and dress loafers.",
+  hotels: [
+    {
+      name: "Hôtel de Crillon",
+      tag: "Paris · Place de la Concorde",
+      description:
+        "18th-century palace hotel with grand salons, antique tapestries, and views overlooking the Place de la Concorde.",
+      bookingNote: "Use code GARNIER27 for private guest suites.",
+    },
+    {
+      name: "InterContinental Le Grand",
+      tag: "Paris · Place de l'Opéra",
+      description:
+        "Historic grand residence steps from Palais Garnier featuring Haussmannian balconies and classic Parisian hospitality.",
+      bookingNote: "Direct walking access & car concierge included.",
+    },
+    {
+      name: "The Peninsula Paris",
+      tag: "Paris · Avenue Kléber",
+      description:
+        "Restored Parisian palace blending heritage architecture with modern luxury, spa amenities, and rooftop dining.",
+      bookingNote: "Private chauffeur transfers to Palais Garnier available.",
+    },
+  ],
+  faqs: [
+    {
+      question: "How do we arrive at Palais Garnier?",
+      answer:
+        "Private car arrivals and chauffeurs will drop guests at the Rotonde de l'Empereur entrance starting at 5:30 PM.",
+    },
+    {
+      question: "What is the dress code?",
+      answer:
+        "Noir & Crimson. Evening gowns and velvet tuxedos in obsidian black, ruby crimson, gilded brass, and candlelight ivory.",
+    },
+    {
+      question: "Is there a coat check and cloakroom?",
+      answer:
+        "Yes, attended cloakroom service and luggage storage are provided at the Grand Foyer entrance upon arrival.",
+    },
+    {
+      question: "Will the soirée take place indoors?",
+      answer:
+        "Yes, the ceremony is held in the candlelit salon, followed by cocktails in the Grand Foyer and banquet in the gilded gallery.",
+    },
+  ],
+  giftNote:
+    "Your presence in Paris to celebrate our wedding soirée is the greatest gift of all.",
+  directGiftDetails: "",
+  chapters: {
+    countdownEyebrow: "COUNTING DOWN",
+    countdownScript: "Paris, France",
+    countdownQuote: "From velvet cocktails to midnight strings, we invite you to celebrate our marriage.",
+    whereScript: "Palais Garnier Salon",
+    venueBlurb:
+      "A grand 19th-century Parisian opera house salon adorned with crystal chandeliers, gilded velvet balconies, and dramatic marble staircases.",
+    galleryScript: "Gallery",
+    galleryQuote: "Champagne, candlelight, and stolen midnight moments",
+    scheduleScript: "The Evening",
+    dressScript: "Noir & Crimson",
+    dressSubtitle: "Obsidian, Ruby & Gilded Brass",
+    stayScript: "Where to Rest",
+    giftScript: "With Love",
+    faqScript: "Helpful Details",
+    closingScript: "Elena & Damien",
+    closingNote: "We cannot wait to celebrate with you in Paris.",
+  },
+};
+
 /** Sample story text per cinematic template id. Used as the starting point in the editor. */
 export const STORY_SAMPLES: Record<string, StoryContent> = {
   "wedding-mediterranean-balcony": mediterraneanBalcony,
@@ -617,4 +717,5 @@ export const STORY_SAMPLES: Record<string, StoryContent> = {
   "wedding-blush-petals": blushPetals,
   "wedding-bordeaux-lace": bordeauxLace,
   "wedding-white-feathers": whiteFeathers,
+  "wedding-crimson-key-door": crimsonKeyDoor,
 };

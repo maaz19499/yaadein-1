@@ -10,6 +10,7 @@ const CINEMATIC_IDS = [
   "wedding-blush-petals",
   "wedding-bordeaux-lace",
   "wedding-white-feathers",
+  "wedding-crimson-key-door",
 ];
 
 describe("story samples", () => {

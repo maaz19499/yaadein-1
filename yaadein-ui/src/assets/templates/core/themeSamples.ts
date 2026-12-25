@@ -200,6 +200,37 @@ export const TEMPLATE_SAMPLE_OVERRIDES: Record<string, Partial<InviteData>> = {
     story: STORY_SAMPLES["wedding-white-feathers"],
   },
 
+  "wedding-crimson-key-door": {
+    eyebrow: "TOGETHER WITH THEIR FAMILIES",
+    sacredVerse: "",
+    headline: "Elena & Damien",
+    subheadline: "Invite you to a midnight soirée",
+    hostsLine: "Hosted by The Laurent & Moreau Families",
+    primaryDateISO: "2027-10-30T18:00:00+02:00",
+    displayDate: "OCTOBER 30, 2027",
+    displayTime: "6:00 PM",
+    displayDay: "SATURDAY",
+    displayDayNumber: "30",
+    displayMonthYear: "OCTOBER, 2027",
+    venue: {
+      name: "Palais Garnier Salon",
+      addressLine1: "Place de l'Opéra",
+      addressLine2: "75009 Paris, France",
+      city: "Paris, France",
+      mapQueryOrUrl: "Palais Garnier Paris France",
+    },
+    dressCode: {
+      title: "Noir & Crimson",
+      note: "Evening gowns and velvet tuxedos in obsidian black, ruby crimson, gilded brass, and candlelight ivory.",
+      swatches: ["#151111", "#6E1016", "#E8B968", "#F7EFE6"],
+    },
+    rsvp: {
+      enabled: true,
+      deadlineText: "Please reply by September 20th, 2027",
+    },
+    story: STORY_SAMPLES["wedding-crimson-key-door"],
+  },
+
   "wedding-muslim-nikah": {
     eyebrow: "WITH THE BLESSINGS OF ALLAH, WE JOYFULLY INVITE YOU TO THE NIKAH CEREMONY OF",
     sacredVerse: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
