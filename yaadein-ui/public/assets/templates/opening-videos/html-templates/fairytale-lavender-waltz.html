@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <base href="https://lilac-waltz-invitation.jazzy-morel-1993.chatgpt.site/">
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="description" content="Lilac Waltz wedding invitation">
+        <title>Lilac Waltz · Wedding Invitation</title>
+        <link rel="preload" href="assets/envelope-first.webp" as="image" fetchpriority="high">
+        <link rel="preload" href="assets/keepsake-tray.webp" as="image" fetchpriority="low">
+        <link rel="preload" href="assets/starlit-titles.woff2" as="font" type="font/woff2" crossorigin>
+        <script>
+            if ('serviceWorker' in navigator)
+                navigator.serviceWorker.register('./film-cache-v19.js').catch( () => {}
+                );
+        </script>
+        <link rel="stylesheet" href="style.css?v=19">
+        <link rel="stylesheet" href="scenes.css?v=19">
+        <script src="invitation.js?v=19" defer></script>
+        <noscript>
+            <style>
+                .stage-frame,.note-questions,.table-setting,.guestbook-section form,.calendar-prompt,#watch {
+                    display: none
+                }
+
+                .scene-captions li[hidden] {
+                    display: list-item!important
+                }
+
+                .scene-captions li + li {
+                    margin-top: 1.5rem
+                }
+            </style>
+        </noscript>
+    </head>
+    <body>
+        <section class="opening" aria-label="Wedding film">
+            <div class="film-mount">
+                <video id="opening-video" width="720" height="1280" muted playsinline preload="none" poster="assets/envelope-first.webp" disablepictureinpicture disableremoteplayback></video>
+                <img class="envelope-cover" src="assets/envelope-first.webp" width="720" height="1280" fetchpriority="high" alt="">
+                <div class="opening-controls">
+                    <button id="watch" type="button">
+                        <small>Tap to open</small>
+                        <span>Your Invitation</span>
+                    </button>
+                    <a class="film-next" href="#keepsake" hidden>Discover the day</a>
+                    <span class="film-status" role="status" hidden></span>
+                    <noscript>
+                        <a class="film-next" href="#keepsake">Open invitation</a>
+                    </noscript>
+                </div>
+                <div class="dance-title" aria-hidden="true">
+                    <p class="eyebrow">The wedding of</p>
+                    <h1>
+                        <span>Savannah</span>
+                        <i>&amp;</i>
+                        <span>Austin</span>
+                    </h1>
+                    <p class="dance-date">August 21, 2027</p>
+                </div>
+            </div>
+            <div class="star-field" aria-hidden="true"></div>
+        </section>
+        <main id="invitation" tabindex="-1">
+            <section id="keepsake" class="date-story art-ready" tabindex="-1" aria-labelledby="date-title">
+                <div class="date-stage">
+                    <div class="tray-setting" aria-hidden="true"></div>
+                    <div class="date-box">
+                        <div class="keepsake-ribbon" aria-hidden="true"></div>
+                        <div class="date-card" id="keepsake-card">
+                            <h2 id="date-title">Save the Date</h2>
+                            <p>August 21, 2027</p>
+                            <p class="date-time">Saturday · 4:00 PM</p>
+                            <a href="#calendar">View calendar</a>
+                        </div>
+                        <div class="box-lid" aria-hidden="true"></div>
+                    </div>
+                    <div class="flowers flowers-left" aria-hidden="true"></div>
+                    <div class="flowers flowers-right" aria-hidden="true"></div>
+                    <div class="star-field" aria-hidden="true"></div>
+                    <button class="box-trigger" type="button" aria-controls="keepsake-card">Open the keepsake</button>
+                </div>
+            </section>
+            <section id="letter" class="panel letter reveal">
+                <details>
+                    <summary>
+                        <img class="seal" src="assets/monogram-seal.webp" width="104" height="104" loading="lazy" decoding="async" alt="Wax seal with Savannah and Austin’s initials">
+                        <span class="letter-title">A Letter for You</span>
+                        <small class="letter-action">Break the seal</small>
+                    </summary>
+                    <div class="letter-slot">
+                        <div class="letter-sheet">
+                            <h2>To our dearest family and friends,</h2>
+                            <p>We invite you to celebrate our wedding and share the first moments of our life together. It would mean the world to have you there.</p>
+                            <p class="signature">
+                                With love,<br>Savannah &amp;Austin
+                            </p>
+                        </div>
+                    </div>
+                </details>
+            </section>
+            <section id="calendar" class="panel calendar-panel reveal" aria-labelledby="calendar-title">
+                <div class="almanac">
+                    <div class="almanac-page">
+                        <span class="eyebrow">The wedding calendar</span>
+                        <h2 id="calendar-title">August 2027</h2>
+                        <table class="calendar" aria-label="August 2027">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Mon</th>
+                                    <th scope="col">Tue</th>
+                                    <th scope="col">Wed</th>
+                                    <th scope="col">Thu</th>
+                                    <th scope="col">Fri</th>
+                                    <th scope="col">Sat</th>
+                                    <th scope="col">Sun</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>1</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>3</td>
+                                    <td>4</td>
+                                    <td>5</td>
+                                    <td>6</td>
+                                    <td>7</td>
+                                    <td>8</td>
+                                </tr>
+                                <tr>
+                                    <td>9</td>
+                                    <td>10</td>
+                                    <td>11</td>
+                                    <td>12</td>
+                                    <td>13</td>
+                                    <td>14</td>
+                                    <td>15</td>
+                                </tr>
+                                <tr>
+                                    <td>16</td>
+                                    <td>17</td>
+                                    <td>18</td>
+                                    <td>19</td>
+                                    <td>20</td>
+                                    <td>
+                                        <button class="wedding-day" type="button" aria-label="Saturday, August 21. Show wedding times" aria-controls="day-note" aria-expanded="false">21</button>
+                                    </td>
+                                    <td>22</td>
+                                </tr>
+                                <tr>
+                                    <td>23</td>
+                                    <td>24</td>
+                                    <td>25</td>
+                                    <td>26</td>
+                                    <td>27</td>
+                                    <td>28</td>
+                                    <td>29</td>
+                                </tr>
+                                <tr>
+                                    <td>30</td>
+                                    <td>31</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="calendar-prompt">Touch the starred date</p>
+                    </div>
+                </div>
+                <div id="day-note" class="day-note" hidden>
+                    <p>
+                        <time datetime="2027-08-21T16:00">4:00 PM</time> Guest arrival
+                    </p>
+                    <p>
+                        <time datetime="2027-08-21T16:30">4:30 PM</time> The ceremony
+                    </p>
+                </div>
+                <noscript>
+                    <p>Saturday, August 21 · Guest arrival at 4:00 PM.</p>
+                </noscript>
+                <a class="button secondary calendar-download" href="wedding.ics" download>Add to calendar</a>
+            </section>
+            <section id="dance-card" class="program reveal" aria-labelledby="evening-title">
+                <div class="star-field" aria-hidden="true"></div>
+                <div class="dance-card">
+                    <span class="eyebrow">The dance card</span>
+                    <h2 id="evening-title">The Evening Unfolds</h2>
+                    <div class="paper-theatre" data-open="false" role="group" aria-label="Evening programme">
+                        <div class="stage-frame">
+                            <div class="paper-set" aria-hidden="true">
+                                <img class="set-art" src="assets/stage-arrival.webp" width="621" height="621" alt="" loading="lazy" decoding="async">
+                                <div class="paper-couple" hidden>
+                                    <img src="assets/porcelain-waltz.webp" width="263" height="364" alt="" loading="lazy" decoding="async">
+                                </div>
+                            </div>
+                            <div class="stage-drape drape-left" aria-hidden="true"></div>
+                            <div class="stage-drape drape-right" aria-hidden="true"></div>
+                            <img class="stage-arch" src="assets/theatre-arch.webp" width="621" height="621" alt="" loading="lazy" decoding="async">
+                            <button type="button" class="open-playbill" aria-controls="theatre-controls">Open the dance card</button>
+                        </div>
+                        <ol class="scene-captions" aria-live="polite" aria-atomic="true">
+                            <li data-set="arrival">
+                                <time datetime="2027-08-21T16:00">4:00 PM</time>
+                                <h3>Guest Arrival</h3>
+                                <p>Join us for a welcome drink before the ceremony.</p>
+                            </li>
+                            <li data-set="ceremony" hidden>
+                                <time datetime="2027-08-21T16:30">4:30 PM</time>
+                                <h3>The Ceremony</h3>
+                                <p>Gather with us as we exchange our vows.</p>
+                            </li>
+                            <li data-set="dinner" hidden>
+                                <time datetime="2027-08-21T17:30">5:30 PM</time>
+                                <h3>Dinner</h3>
+                                <p>Take your seat for dinner and toasts with the people we love.</p>
+                            </li>
+                            <li data-set="dance" hidden>
+                                <time datetime="2027-08-21T20:00">8:00 PM</time>
+                                <h3>Our First Dance</h3>
+                                <p>We’ll open the floor with our first dance, then invite you to join us.</p>
+                            </li>
+                        </ol>
+                        <div class="theatre-controls" id="theatre-controls" hidden>
+                            <button class="scene-back" type="button" aria-label="Previous scene">‹</button>
+                            <span class="scene-count">Scene 1 of 4</span>
+                            <button class="scene-next" type="button" aria-label="Next scene">›</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="panel venue reveal">
+                <span class="eyebrow">The Venue</span>
+                <h2>The Winter Garden</h2>
+                <figure class="venue-picture">
+                    <img src="assets/moonlit-garden.webp" alt="A white wedding carriage beside the moonlit Winter Garden" width="1200" height="800" loading="lazy" decoding="async">
+                </figure>
+                <p>Venue and address to be confirmed.</p>
+            </section>
+            <section id="dress-code" class="panel atelier reveal" aria-labelledby="dress-title">
+                <span class="eyebrow">The Fairy Atelier</span>
+                <h2 id="dress-title">Dress for the Occasion</h2>
+                <p>Touch a silk swatch to dress the sketch.</p>
+                <div class="atelier-album">
+                    <div class="silk-preview" data-tone="sketch" role="img" aria-label="Couture sketch with a pleated silk ball gown">
+                        <img class="gown-sketch" src="assets/gown-sketch.webp" width="540" height="540" loading="lazy" decoding="async" alt="">
+                        <div class="gown-skirt"></div>
+                    </div>
+                    <fieldset class="sewn-swatches">
+                        <legend class="sr-only">Choose a silk colour</legend>
+                        <label>
+                            <input type="radio" name="silk" value="lilac">
+                            <span class="silk-sample lilac"></span>
+                            <span>Lilac</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="silk" value="blush">
+                            <span class="silk-sample blush"></span>
+                            <span>Blush</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="silk" value="champagne">
+                            <span class="silk-sample champagne"></span>
+                            <span>Champagne</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="silk" value="plum">
+                            <span class="silk-sample plum"></span>
+                            <span>Plum</span>
+                        </label>
+                    </fieldset>
+                </div>
+                <p class="silk-selection">
+                    <span class="thread-line" aria-hidden="true"></span>
+                    <output id="silk-name">Pencil sketch</output>
+                    <span class="thread-line" aria-hidden="true"></span>
+                </p>
+            </section>
+            <section id="guest-notes" class="panel cloche-notes reveal" aria-labelledby="notes-title">
+                <h2 id="notes-title">Good to Know</h2>
+                <p>Choose a question to lift the glass.</p>
+                <div class="cloche-layout">
+                    <div class="table-setting" data-lifted="false">
+                        <div class="folded-note" aria-hidden="true">
+                            <img src="assets/monogram-seal.webp" loading="lazy" decoding="async" alt="">
+                        </div>
+                        <div class="glass-lid" aria-hidden="true">
+                            <img src="assets/glass-dome.webp" loading="lazy" decoding="async" alt="">
+                        </div>
+                        <div class="answer-card" id="cloche-answer" role="status" aria-live="polite" aria-atomic="true"></div>
+                    </div>
+                    <noscript>
+                        <p>Kindly reply by August 1 and include any dietary requirements in your RSVP. Please arrive at 4:00 PM, ahead of the ceremony. You can edit and save your guest book entry on this device.</p>
+                    </noscript>
+                    <div class="note-questions" role="group" aria-label="Guest questions">
+                        <button type="button" aria-controls="cloche-answer" aria-pressed="false" data-answer="Kindly reply by August 1.">When is the RSVP due?</button>
+                        <button type="button" aria-controls="cloche-answer" aria-pressed="false" data-answer="Please include any allergies or dietary requirements in your RSVP.">Dietary requests?</button>
+                        <button type="button" aria-controls="cloche-answer" aria-pressed="false" data-answer="Please arrive at 4:00 PM, ahead of the ceremony.">When should I arrive?</button>
+                        <button type="button" aria-controls="cloche-answer" aria-pressed="false" data-answer="Yes. Open your guest book entry, edit your details and save again.">Can I edit my RSVP?</button>
+                    </div>
+                </div>
+            </section>
+            <section id="rsvp" class="panel guestbook-section reveal" aria-labelledby="rsvp-title">
+                <h2 id="rsvp-title">Will You Join Us?</h2>
+                <div class="guest-book" data-depth>
+                    <div class="book-imprint">
+                        <img src="assets/monogram-seal.webp" alt="" loading="lazy" decoding="async">
+                        <span>Guest Book</span>
+                    </div>
+                    <div class="signed-page">
+                        <span class="ink-name" id="ink-name" aria-hidden="true">Your name</span>
+                        <span class="ink-star" aria-hidden="true">✦</span>
+                    </div>
+                    <img class="book-quill" src="assets/feather-quill.webp" alt="" loading="lazy" decoding="async">
+                </div>
+                <noscript>
+                    <p>Turn on JavaScript to sign the guest book on this device.</p>
+                </noscript>
+                <form id="guest-form">
+                    <div id="entry-fields">
+                        <label>
+                            Full name <input name="name" autocomplete="name" required>
+                        </label>
+                        <fieldset>
+                            <legend>Will you attend?</legend>
+                            <label class="choice">
+                                <input type="radio" name="attendance" value="yes" required>Joyfully accepts
+                            </label>
+                            <label class="choice">
+                                <input type="radio" name="attendance" value="no">Regretfully declines
+                            </label>
+                        </fieldset>
+                        <label>
+                            Dietary requirements <textarea name="notes" rows="2"></textarea>
+                        </label>
+                        <button type="submit">Sign the guest book</button>
+                    </div>
+                    <p class="local-note">Demo RSVP · Saved on this device.</p>
+                    <p id="response" role="status"></p>
+                    <button id="edit-entry" class="secondary" type="button" aria-controls="entry-fields" hidden>Edit my entry</button>
+                </form>
+            </section>
+            <footer class="finale">
+                <div class="star-field" aria-hidden="true"></div>
+                <p class="farewell">See you there!</p>
+                <div class="music-box" data-depth aria-hidden="true">
+                    <div class="music-shadow"></div>
+                    <img class="music-case" src="assets/pearl-music-box.webp" width="545" height="545" loading="lazy" decoding="async" alt="">
+                    <div class="turntable-shadow"></div>
+                    <div class="music-dancers">
+                        <img src="assets/porcelain-waltz.webp" width="263" height="364" loading="lazy" decoding="async" alt="">
+                    </div>
+                    <i class="box-glint"></i>
+                </div>
+                <div class="signature">Savannah &amp; Austin</div>
+                <button id="replay" class="secondary" type="button">Replay the opening</button>
+                <small>Invitation demo · ON THE LIST</small>
+            </footer>
+        </main>
+        <script id="otl-clients-capture">
+            /* ON THE LIST: откуда пришёл клиент (UTM) + форма заявки + бейдж оплаты. Таблица клиентов — Штаб otl-clients. */
+            (function() {
+                'use strict';
+                var API = 'https://landing-studio-249.netlify.app/.netlify/functions/otl-clients'
+                  , K = 'otl_utm';
+                function read() {
+                    try {
+                        return JSON.parse(localStorage.getItem(K) || 'null')
+                    } catch (e) {
+                        return null
+                    }
+                }
+                function save(v) {
+                    try {
+                        localStorage.setItem(K, JSON.stringify(v))
+                    } catch (e) {}
+                }
+                var q = new URLSearchParams(location.search)
+                  , u = {}
+                  , has = false;
+                ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function(k) {
+                    var v = q.get(k);
+                    if (v) {
+                        u[k] = v.slice(0, 80);
+                        has = true;
+                    }
+                });
+                var ref = document.referrer && !/onthelist\.run|netlify\.app/.test(document.referrer) ? document.referrer.slice(0, 200) : '';
+                var cur = read();
+                // Первое касание за 30 дней не перезаписываем — так видно, что привело человека изначально.
+                if ((has || ref) && (!cur || Date.now() - (cur.at || 0) > 30 * 864e5)) {
+                    u.referrer = ref;
+                    u.landing = location.pathname.slice(0, 200);
+                    u.at = Date.now();
+                    save(u);
+                    cur = u;
+                }
+                window.otlUtm = function() {
+                    return read() || {}
+                }
+                ;
+                // Переход в оформление на витрине studio: метки едут с собой в адресе.
+                document.addEventListener('click', function(e) {
+                    var a = e.target.closest && e.target.closest('a[href*="on-the-list-design-review.netlify.app"]');
+                    if (!a)
+                        return;
+                    var m = read();
+                    if (!m)
+                        return;
+                    try {
+                        var url = new URL(a.href);
+                        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function(k) {
+                            if (m[k] && !url.searchParams.get(k))
+                                url.searchParams.set(k, m[k]);
+                        });
+                        if (m.referrer)
+                            url.searchParams.set('otl_ref', m.referrer);
+                        a.href = url.href;
+                    } catch (err) {}
+                }, true);
+
+                function mountForm() {
+                    if (!document.getElementById('package-grid') && !document.getElementById('collection'))
+                        return;
+                    if (document.getElementById('otl-request'))
+                        return;
+                    var ru = (document.documentElement.lang || '').indexOf('ru') === 0;
+                    var T = ru ? {
+                        h: 'Оставить заявку',
+                        p: 'Расскажите о вашем событии — менеджер напишет вам в течение часа и подберёт дизайн.',
+                        n: 'Ваше имя',
+                        c: 'WhatsApp, Instagram или e-mail',
+                        e: 'Какое событие',
+                        d: 'Дата',
+                        m: 'Пожелания (необязательно)',
+                        b: 'Отправить заявку',
+                        ok: 'Спасибо! Мы скоро напишем вам.',
+                        er: 'Не получилось отправить. Напишите нам в Instagram @on_the_list._',
+                        ev: ['Свадьба', 'День рождения', 'Помолвка', 'Другое']
+                    } : {
+                        h: 'Leave a request',
+                        p: 'Tell us about your event — a manager will message you within an hour and help you choose a design.',
+                        n: 'Your name',
+                        c: 'WhatsApp, Instagram or e-mail',
+                        e: 'Event',
+                        d: 'Date',
+                        m: 'Anything we should know (optional)',
+                        b: 'Send request',
+                        ok: 'Thank you! We will message you soon.',
+                        er: 'Could not send. Please message us on Instagram @on_the_list._',
+                        ev: ['Wedding', 'Birthday', 'Engagement', 'Other']
+                    };
+                    var s = document.createElement('section');
+                    s.id = 'otl-request';
+                    s.innerHTML = '<style>#otl-request{padding:56px 16px;background:#f7f3ec;color:#2b2420;font-family:inherit}#otl-request .w{max-width:560px;margin:0 auto}#otl-request h2{font-size:30px;margin:0 0 8px;font-weight:400}#otl-request p{margin:0 0 20px;opacity:.8;line-height:1.5}#otl-request form{display:grid;gap:10px}#otl-request input,#otl-request select,#otl-request textarea{font:inherit;font-size:16px;padding:12px 14px;border:1px solid #d8cbb5;border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box}#otl-request .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}#otl-request button{font:inherit;font-size:16px;padding:14px;border:0;border-radius:10px;background:#2b2420;color:#fff;cursor:pointer}#otl-request button:disabled{opacity:.6}#otl-request .msg{min-height:1.4em;font-size:15px}#otl-request .hp{position:absolute;left:-9999px}#otl-request .badge{text-align:center;margin-top:28px;font-size:12px;opacity:.7}#otl-request .badge a{color:inherit}@media(max-width:480px){#otl-request .row{grid-template-columns:1fr}}</style>' + '<div class="w"><h2></h2><p></p><form novalidate><input name="name" required autocomplete="name"><input name="contact" required autocomplete="email"><div class="row"><select name="event"></select><input name="date" type="date"></div><textarea name="message" rows="3"></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit"></button><div class="msg" role="status" aria-live="polite"></div></form>' + '<div class="badge"><a href="https://agentaos.ai/?ref=badge&m=ce5e638bea31cb40" data-agentaos-badge="ce5e638bea31cb40" target="_blank" rel="noopener">Secure checkout by AgentaOS</a></div></div>';
+                    s.querySelector('h2').textContent = T.h;
+                    s.querySelector('p').textContent = T.p;
+                    var f = s.querySelector('form');
+                    f.name.placeholder = T.n;
+                    f.name.setAttribute('aria-label', T.n);
+                    f.contact.placeholder = T.c;
+                    f.contact.setAttribute('aria-label', T.c);
+                    f.event.setAttribute('aria-label', T.e);
+                    var o0 = document.createElement('option');
+                    o0.value = '';
+                    o0.textContent = T.e;
+                    f.event.append(o0);
+                    T.ev.forEach(function(x) {
+                        var o = document.createElement('option');
+                        o.textContent = x;
+                        f.event.append(o);
+                    });
+                    f.date.setAttribute('aria-label', T.d);
+                    f.message.placeholder = T.m;
+                    f.message.setAttribute('aria-label', T.m);
+                    var btn = f.querySelector('button')
+                      , msg = f.querySelector('.msg');
+                    btn.textContent = T.b;
+                    f.onsubmit = function(e) {
+                        e.preventDefault();
+                        if (!f.name.value.trim() || !f.contact.value.trim()) {
+                            msg.textContent = T.n + ' / ' + T.c;
+                            return;
+                        }
+                        btn.disabled = true;
+                        msg.textContent = '…';
+                        fetch(API, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'text/plain'
+                            },
+                            body: JSON.stringify({
+                                op: 'lead',
+                                name: f.name.value,
+                                contact: f.contact.value,
+                                event: f.event.value,
+                                date: f.date.value,
+                                message: f.message.value,
+                                website: f.website.value,
+                                lang: document.documentElement.lang || '',
+                                page: location.pathname,
+                                utm: read() || {}
+                            })
+                        }).then(function(r) {
+                            return r.json()
+                        }).then(function(j) {
+                            if (!j.ok)
+                                throw 0;
+                            f.reset();
+                            msg.textContent = T.ok;
+                        }).catch(function() {
+                            msg.textContent = T.er;
+                        }).finally(function() {
+                            btn.disabled = false;
+                        });
+                    }
+                    ;
+                    var foot = document.querySelector('footer');
+                    if (foot)
+                        foot.parentNode.insertBefore(s, foot);
+                    else
+                        document.body.append(s);
+                }
+                if (document.readyState === 'loading')
+                    document.addEventListener('DOMContentLoaded', mountForm);
+                else
+                    mountForm();
+                window.addEventListener('load', mountForm);
+            }
+            )();
+        </script>
+        <script id="otl-manager-button">
+            /* ON THE LIST: кнопка «Написать менеджеру» — сообщение уходит Насте и менеджеру в Telegram (Штаб otl-clients, kind=manager). */
+            (function() {
+                'use strict';
+                if (window.__otlManager)
+                    return;
+                window.__otlManager = true;
+                var API = 'https://landing-studio-249.netlify.app/.netlify/functions/otl-clients';
+                function utm() {
+                    try {
+                        return JSON.parse(localStorage.getItem('otl_utm') || 'null') || {}
+                    } catch (e) {
+                        return {}
+                    }
+                }
+                function mount() {
+                    if (document.getElementById('otl-mgr'))
+                        return;
+                    var ru = (document.documentElement.lang || '').indexOf('ru') === 0;
+                    var T = ru ? {
+                        b: 'Написать менеджеру',
+                        h: 'Менеджер на связи',
+                        p: 'Оставьте WhatsApp или Instagram — менеджер напишет вам в течение часа. Ответы на частые вопросы — ниже.',
+                        n: 'Ваше имя',
+                        c: 'WhatsApp или Instagram',
+                        em: 'E-mail (необязательно)',
+                        e: 'Какое событие',
+                        d: 'Дата события',
+                        ev: ['Свадьба', 'Помолвка', 'Никах / Мехенди / Сангит', 'День рождения', 'Ресепшн / вечеринка', 'Другое'],
+                        m: 'Ваш вопрос (необязательно)',
+                        need: 'Укажите имя и WhatsApp или Instagram',
+                        s: 'Отправить',
+                        ok: 'Спасибо! Менеджер скоро напишет вам.',
+                        er: 'Не получилось отправить. Напишите нам в Instagram:',
+                        ig: 'Или напишите нам в Instagram',
+                        x: 'Закрыть'
+                    } : {
+                        b: 'Message a manager',
+                        h: 'Talk to a manager',
+                        p: 'Leave your WhatsApp or Instagram, and a manager will message you within an hour. Quick answers are below.',
+                        n: 'Your name',
+                        c: 'WhatsApp or Instagram',
+                        em: 'E-mail (optional)',
+                        e: 'Your event',
+                        d: 'Event date',
+                        ev: ['Wedding', 'Engagement', 'Nikah / Mehndi / Sangeet', 'Birthday', 'Reception / party', 'Other'],
+                        m: 'Your question (optional)',
+                        need: 'Please add your name and WhatsApp or Instagram',
+                        s: 'Send',
+                        ok: 'Thank you! A manager will message you soon.',
+                        er: 'Could not send. Please message us on Instagram:',
+                        ig: 'Or message us on Instagram',
+                        x: 'Close'
+                    };
+                    var FAQ = {
+                        "en": [["How much is it?", "A 3D opening video with your initials is $29. An invitation website with a 3D opening is $70. A custom design made from scratch is $159. Guest replies (RSVP) add $30."], ["I have 1500 guests — how much?", "The price is per invitation, not per guest. You get one link and send it to as many guests as you like: 50 or 1500, the price is the same."], ["Do you work in my country?", "Yes, we work worldwide, including India, Pakistan, the UAE and Europe. The invitation is a link that opens on any phone. You pay in US dollars with Apple Pay, Google Pay or crypto."], ["Can I see an example?", "Yes. Every design on our site has a live preview: open any invitation and tap it to see the 3D opening and the full website. All designs: https://onthelist.run/en/#collection"], ["I didn’t get your message in Direct", "Instagram often puts our first message into “Message requests”. Open Direct → Requests and you will find it there. Or leave your WhatsApp here, and a manager will message you."], ["How does it work?", "Choose a design and pay. You get a personal account where you fill in your details and chat with your designer. The designer prepares your invitation, you approve it, and you get one link to send to all your guests."], ["How long does it take?", "A ready design is made within 7 days after you send your details, or in 24 hours with priority delivery (+$50). A custom design takes about 14 days after your brief, or 24 hours for +$80."], ["Is there a cheaper option?", "Our simplest format is a 3D opening video with your initials for $29: a beautiful video you send to guests. A full invitation website starts at $70."], ["Can I make it myself?", "Yes. Get our free prompt and make an invitation yourself: https://on-the-list-guide.netlify.app/en/prompt/"]],
+                        "ru": [["Сколько стоит?", "3D-открытие с вашими инициалами — $29. Сайт-приглашение с 3D-открытием — $70. Дизайн с нуля — $159. Ответы гостей (RSVP) — плюс $30."], ["У меня 1500 гостей — сколько?", "Цена за приглашение, а не за гостя. Вы получаете одну ссылку и отправляете её скольким угодно гостям: 50 или 1500 — цена та же."], ["Вы работаете в моей стране?", "Да, мы работаем по всему миру. Приглашение — это ссылка, которая открывается на любом телефоне. Оплата в долларах США: Apple Pay, Google Pay или криптовалюта."], ["Можно посмотреть пример?", "Да. У каждого дизайна на сайте есть живое превью: откройте любое приглашение — увидите 3D-открытие и сайт целиком. Все дизайны: https://onthelist.run/ru/#collection"], ["Не пришло сообщение в директ", "Instagram часто кладёт наше первое сообщение в «Запросы на переписку». Откройте Директ → Запросы — оно там. Или оставьте здесь WhatsApp, и менеджер напишет вам."], ["Как это работает?", "Выбираете дизайн и оплачиваете. Получаете личный кабинет: заполняете данные и общаетесь с дизайнером. Дизайнер делает приглашение, вы утверждаете — и получаете одну ссылку для всех гостей."], ["Сколько делается?", "Готовый дизайн — до 7 дней после ваших данных или за 24 часа со срочной доставкой (+$50). Дизайн с нуля — около 14 дней после брифа или за 24 часа за +$80."], ["Есть вариант дешевле?", "Самый простой формат — 3D-открытие с вашими инициалами за $29: красивое видео, которое вы отправляете гостям. Сайт-приглашение — от $70."], ["Можно сделать самой?", "Да. Возьмите наш бесплатный промпт и сделайте приглашение сами: https://on-the-list-guide.netlify.app/en/prompt/"]]
+                    }[ru ? 'ru' : 'en'];
+                    var w = document.createElement('div');
+                    w.id = 'otl-mgr';
+                    w.innerHTML = '<style>#otl-mgr{position:fixed;right:16px;bottom:16px;z-index:2147483000;font-family:inherit;color:#2b2420}#otl-mgr .fab{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;background:#2b2420;color:#fff;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.2)}#otl-mgr .card{position:absolute;right:0;bottom:60px;width:min(340px,calc(100vw - 32px));background:#fffaf3;border:1px solid #e3d6c1;border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.18);box-sizing:border-box}#otl-mgr .card[hidden]{display:none}#otl-mgr h3{margin:0 0 6px;font-size:19px;font-weight:500}#otl-mgr p{margin:0 0 12px;font-size:14px;line-height:1.45;opacity:.8}#otl-mgr form{display:grid;gap:8px}#otl-mgr input,#otl-mgr textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d8cbb5;border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box}#otl-mgr .send{font:inherit;font-size:15px;padding:12px;border:0;border-radius:10px;background:#2b2420;color:#fff;cursor:pointer}#otl-mgr .send:disabled{opacity:.6}#otl-mgr .msg{font-size:14px;min-height:1.2em}#otl-mgr .ig{display:block;margin-top:10px;font-size:13px;color:inherit;opacity:.75}#otl-mgr .x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:inherit;opacity:.6}#otl-mgr .hp{position:absolute;left:-9999px}#otl-mgr .faq{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}#otl-mgr .faq button{font:inherit;font-size:13px;padding:7px 11px;border:1px solid #d8cbb5;border-radius:999px;background:#fff;color:inherit;cursor:pointer}#otl-mgr .faq button.on{background:#2b2420;color:#fff;border-color:#2b2420}#otl-mgr .ans:not(:empty){margin-top:12px;padding:10px 12px;background:#f1e8da;border-radius:14px 14px 14px 4px;font-size:14px;line-height:1.45}#otl-mgr .ans b{display:block;margin-bottom:4px;font-weight:600}#otl-mgr .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#otl-mgr select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #d8cbb5;border-radius:10px;background:#fff;color:inherit;width:100%;box-sizing:border-box}#otl-mgr .card{max-height:calc(100vh - 100px);overflow:auto}</style>' + '<div class="card" hidden role="dialog" aria-labelledby="otl-mgr-h"><button type="button" class="x"></button><h3 id="otl-mgr-h"></h3><p></p><form novalidate><input name="name" autocomplete="name"><input name="contact" autocomplete="tel"><input name="email" type="email" autocomplete="email"><textarea name="message" rows="2"></textarea><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit" class="send"></button><div class="msg" role="status" aria-live="polite"></div></form><a class="ig" href="https://ig.me/m/on_the_list._" target="_blank" rel="noopener"></a><div class="ans" aria-live="polite"></div><div class="faq"></div></div>' + '<button type="button" class="fab" aria-expanded="false"><span aria-hidden="true">💬</span><span class="t"></span></button>';
+                    var card = w.querySelector('.card')
+                      , fab = w.querySelector('.fab')
+                      , f = w.querySelector('form')
+                      , msg = w.querySelector('.msg')
+                      , send = w.querySelector('.send');
+                    fab.querySelector('.t').textContent = T.b;
+                    w.querySelector('h3').textContent = T.h;
+                    w.querySelector('p').textContent = T.p;
+                    w.querySelector('.x').setAttribute('aria-label', T.x);
+                    w.querySelector('.x').textContent = '×';
+                    f.name.placeholder = T.n;
+                    f.name.setAttribute('aria-label', T.n);
+                    f.contact.placeholder = T.c;
+                    f.contact.setAttribute('aria-label', T.c);
+                    f.email.placeholder = T.em;
+                    f.email.setAttribute('aria-label', T.em);
+                    f.message.placeholder = T.m;
+                    f.message.setAttribute('aria-label', T.m);
+                    send.textContent = T.s;
+                    w.querySelector('.ig').textContent = T.ig + ' →';
+                    var ans = w.querySelector('.ans')
+                      , fq = w.querySelector('.faq');
+                    FAQ.forEach(function(x, i) {
+                        var b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = x[0];
+                        b.onclick = function() {
+                            fq.querySelectorAll('button').forEach(function(y) {
+                                y.classList.remove('on')
+                            });
+                            b.classList.add('on');
+                            ans.innerHTML = '';
+                            var h = document.createElement('b');
+                            h.textContent = x[0];
+                            ans.append(h);
+                            x[1].split(/(https:\/\/[^\s]+)/).forEach(function(part) {
+                                if (/^https:\/\//.test(part)) {
+                                    var l = document.createElement('a');
+                                    l.href = part;
+                                    l.textContent = part.replace(/^https:\/\//, '');
+                                    l.target = '_blank';
+                                    l.rel = 'noopener';
+                                    l.style.color = 'inherit';
+                                    ans.append(l);
+                                } else
+                                    ans.append(document.createTextNode(part));
+                            });
+                            ans.scrollIntoView({
+                                block: 'nearest',
+                                behavior: 'smooth'
+                            });
+                        }
+                        ;
+                        fq.append(b);
+                    });
+                    function toggle(open) {
+                        card.hidden = !open;
+                        fab.setAttribute('aria-expanded', String(open));
+                        if (open)
+                            setTimeout(function() {
+                                f.name.focus()
+                            }, 50);
+                    }
+                    fab.onclick = function() {
+                        toggle(card.hidden)
+                    }
+                    ;
+                    w.querySelector('.x').onclick = function() {
+                        toggle(false)
+                    }
+                    ;
+                    document.addEventListener('keydown', function(e) {
+                        if (e.key === 'Escape')
+                            toggle(false)
+                    });
+                    f.onsubmit = function(e) {
+                        e.preventDefault();
+                        if (!f.name.value.trim() || !f.contact.value.trim()) {
+                            msg.textContent = T.need;
+                            return;
+                        }
+                        send.disabled = true;
+                        msg.textContent = '…';
+                        fetch(API, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'text/plain'
+                            },
+                            body: JSON.stringify({
+                                op: 'lead',
+                                kind: 'manager',
+                                name: f.name.value,
+                                contact: [f.contact.value.trim(), f.email.value.trim()].filter(Boolean).join(' · '),
+                                message: f.message.value,
+                                website: f.website.value,
+                                lang: document.documentElement.lang || '',
+                                page: location.href.slice(0, 200),
+                                utm: utm()
+                            })
+                        }).then(function(r) {
+                            return r.json()
+                        }).then(function(j) {
+                            if (!j.ok)
+                                throw 0;
+                            f.reset();
+                            msg.textContent = T.ok;
+                        }).catch(function() {
+                            msg.textContent = T.er + ' @on_the_list._';
+                        }).finally(function() {
+                            send.disabled = false;
+                        });
+                    }
+                    ;
+                    document.body.append(w);
+                }
+                if (document.readyState === 'loading')
+                    document.addEventListener('DOMContentLoaded', mount);
+                else
+                    mount();
+                window.addEventListener('load', mount);
+            }
+            )();
+        </script>
+        <script id="otl-legal-links">
+            /* ON THE LIST: ссылки на условия, конфиденциальность и возвраты в подвале (страницы живут на onthelist.run). */
+            (function() {
+                'use strict';
+                function mount() {
+                    var f = document.querySelector('footer');
+                    if (!f || f.querySelector('.otl-legal'))
+                        return;
+                    var lang = ((new URLSearchParams(location.search).get('lang')) || document.documentElement.lang || 'en').slice(0, 2);
+                    if (['en', 'ru', 'es', 'ar'].indexOf(lang) < 0)
+                        lang = 'en';
+                    var L = {
+                        en: ['Terms', 'Privacy', 'Refunds'],
+                        ru: ['Условия', 'Конфиденциальность', 'Возвраты'],
+                        es: ['Términos', 'Privacidad', 'Reembolsos'],
+                        ar: ['الشروط', 'الخصوصية', 'الاسترداد']
+                    }[lang];
+                    var n = document.createElement('nav');
+                    n.className = 'otl-legal';
+                    n.setAttribute('aria-label', 'Legal');
+                    n.innerHTML = '<style>.otl-legal{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;opacity:.75;width:100%}.otl-legal a{color:inherit;text-decoration:underline;text-underline-offset:3px}</style>';
+                    ['terms', 'privacy', 'refunds'].forEach(function(p, i) {
+                        var a = document.createElement('a');
+                        a.href = 'https://onthelist.run/' + lang + '/' + p + '/';
+                        a.textContent = L[i];
+                        a.target = '_blank';
+                        a.rel = 'noopener';
+                        n.append(a);
+                    });
+                    f.append(n);
+                }
+                if (document.readyState === 'loading')
+                    document.addEventListener('DOMContentLoaded', mount);
+                else
+                    mount();
+                window.addEventListener('load', mount);
+            }
+            )();
+        </script>
+    </body>
+</html>
